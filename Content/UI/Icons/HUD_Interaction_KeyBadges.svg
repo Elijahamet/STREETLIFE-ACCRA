@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 180" width="640" height="180">
+  <defs>
+    <linearGradient id="keyBg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#2D3340"/>
+      <stop offset="100%" stop-color="#181B22"/>
+    </linearGradient>
+    <linearGradient id="goldKeyBg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F5C25D"/>
+      <stop offset="100%" stop-color="#B87B1D"/>
+    </linearGradient>
+  </defs>
+
+  <!-- KEY [E] - INTERACT / TALK -->
+  <g transform="translate(20, 20)">
+    <rect x="0" y="0" width="48" height="48" rx="8" fill="url(#keyBg)" stroke="#E5A93C" stroke-width="2"/>
+    <text x="24" y="32" font-family="'Segoe UI', 'Impact', sans-serif" font-size="22" font-weight="900" fill="#F3F4F6" text-anchor="middle">E</text>
+    <text x="60" y="31" font-family="'Segoe UI', sans-serif" font-size="16" font-weight="700" fill="#F3F4F6">INTERACT / TALK</text>
+  </g>
+
+  <!-- KEY [F] - ENTER VEHICLE -->
+  <g transform="translate(20, 80)">
+    <rect x="0" y="0" width="48" height="48" rx="8" fill="url(#keyBg)" stroke="#38BDF8" stroke-width="2"/>
+    <text x="24" y="32" font-family="'Segoe UI', 'Impact', sans-serif" font-size="22" font-weight="900" fill="#F3F4F6" text-anchor="middle">F</text>
+    <text x="60" y="31" font-family="'Segoe UI', sans-serif" font-size="16" font-weight="700" fill="#F3F4F6">ENTER / EXIT VEHICLE</text>
+  </g>
+
+  <!-- KEY [M] - WORLD MAP -->
+  <g transform="translate(320, 20)">
+    <rect x="0" y="0" width="48" height="48" rx="8" fill="url(#keyBg)" stroke="#9CA3AF" stroke-width="2"/>
+    <text x="24" y="32" font-family="'Segoe UI', 'Impact', sans-serif" font-size="20" font-weight="900" fill="#F3F4F6" text-anchor="middle">M</text>
+    <text x="60" y="31" font-family="'Segoe UI', sans-serif" font-size="16" font-weight="700" fill="#F3F4F6">TOGGLE MAP</text>
+  </g>
+
+  <!-- KEY [I] - INVENTORY -->
+  <g transform="translate(320, 80)">
+    <rect x="0" y="0" width="48" height="48" rx="8" fill="url(#keyBg)" stroke="#9CA3AF" stroke-width="2"/>
+    <text x="24" y="32" font-family="'Segoe UI', 'Impact', sans-serif" font-size="22" font-weight="900" fill="#F3F4F6" text-anchor="middle">I</text>
+    <text x="60" y="31" font-family="'Segoe UI', sans-serif" font-size="16" font-weight="700" fill="#F3F4F6">OPEN INVENTORY</text>
+  </g>
+</svg>

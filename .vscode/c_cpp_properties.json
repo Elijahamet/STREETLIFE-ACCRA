@@ -1,0 +1,25 @@
+{
+  "configurations": [
+    {
+      "name": "Win32",
+      "includePath": [
+        "${workspaceFolder}/**",
+        "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra/**",
+        "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Intermediate\\Build\\UnrealStub/**"
+      ],
+      "defines": [
+        "_DEBUG",
+        "UNICODE",
+        "_UNICODE",
+        "STREETLIFEACCRA_API=",
+        "UE_BUILD_DEVELOPMENT=1",
+        "WITH_EDITOR=1"
+      ],
+      "compileCommands": "${workspaceFolder}/compile_commands.json",
+      "cStandard": "c17",
+      "cppStandard": "c++20",
+      "intelliSenseMode": "windows-clang-x64"
+    }
+  ],
+  "version": 4
+}

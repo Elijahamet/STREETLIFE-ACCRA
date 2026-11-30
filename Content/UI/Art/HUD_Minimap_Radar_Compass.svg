@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <defs>
+    <radialGradient id="radarDark" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#0c1017"/>
+      <stop offset="70%" stop-color="#0e131c"/>
+      <stop offset="95%" stop-color="#141c28"/>
+      <stop offset="100%" stop-color="#243044"/>
+    </radialGradient>
+    <linearGradient id="goldBorder" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F5C25D"/>
+      <stop offset="50%" stop-color="#E5A93C"/>
+      <stop offset="100%" stop-color="#A26A14"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Outer Housing Ring -->
+  <circle cx="200" cy="200" r="192" fill="#090b0e" stroke="#252c38" stroke-width="4"/>
+  <circle cx="200" cy="200" r="186" fill="url(#radarDark)" stroke="url(#goldBorder)" stroke-width="2"/>
+
+  <!-- Compass Graduations -->
+  <g stroke="#3a4556" stroke-width="2" opacity="0.8">
+    <!-- 12 Major Ticks (every 30 deg) -->
+    <line x1="200" y1="18" x2="200" y2="30"/>
+    <line x1="200" y1="370" x2="200" y2="382"/>
+    <line x1="18" y1="200" x2="30" y2="200"/>
+    <line x1="370" y1="200" x2="382" y2="200"/>
+
+    <line x1="290" y1="44" x2="284" y2="54"/>
+    <line x1="356" y1="110" x2="346" y2="116"/>
+    <line x1="356" y1="290" x2="346" y2="284"/>
+    <line x1="290" y1="356" x2="284" y2="346"/>
+    <line x1="110" y1="356" x2="116" y2="346"/>
+    <line x1="44" y1="290" x2="54" y2="284"/>
+    <line x1="44" y1="110" x2="54" y2="116"/>
+    <line x1="110" y1="44" x2="116" y2="54"/>
+  </g>
+
+  <!-- Range Rings -->
+  <circle cx="200" cy="200" r="130" fill="none" stroke="#222b3a" stroke-width="1.5" stroke-dasharray="4 6"/>
+  <circle cx="200" cy="200" r="70" fill="none" stroke="#222b3a" stroke-width="1.5" stroke-dasharray="3 4"/>
+
+  <!-- Crosshairs -->
+  <line x1="200" y1="60" x2="200" y2="340" stroke="#1d2634" stroke-width="1"/>
+  <line x1="60" y1="200" x2="340" y2="200" stroke="#1d2634" stroke-width="1"/>
+
+  <!-- Compass Cardinal Labels -->
+  <text x="200" y="46" font-family="'Segoe UI', 'Impact', sans-serif" font-size="16" font-weight="900" fill="#E5A93C" text-anchor="middle">N</text>
+  <text x="200" y="365" font-family="'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#9CA3AF" text-anchor="middle">S</text>
+  <text x="360" y="204" font-family="'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#9CA3AF" text-anchor="middle">E</text>
+  <text x="40" y="204" font-family="'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#9CA3AF" text-anchor="middle">W</text>
+
+  <!-- Player Directional Arrow Blip (Rotatable in UE5 UMG via RenderTransformAngle) -->
+  <g id="PlayerBlipGroup" transform="translate(200, 200)">
+    <circle cx="0" cy="0" r="14" fill="#E5A93C" fill-opacity="0.25"/>
+    <polygon points="0,-18 9,8 0,4 -9,8" fill="#F3F4F6" stroke="#0a0c10" stroke-width="1.5"/>
+    <circle cx="0" cy="0" r="3" fill="#E5A93C"/>
+  </g>
+
+  <!-- GPS Waypoint Marker (Osu Oxford St) -->
+  <g transform="translate(270, 140)">
+    <circle cx="0" cy="0" r="10" fill="#38BDF8" fill-opacity="0.3"/>
+    <polygon points="0,-10 8,0 0,10 -8,0" fill="#38BDF8" stroke="#FFFFFF" stroke-width="1"/>
+  </g>
+</svg>

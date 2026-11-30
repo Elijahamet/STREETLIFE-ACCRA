@@ -1,0 +1,14 @@
+{
+  "clangd.arguments": [
+    "--compile-commands-dir=C:/Users/Elijah/Desktop/game/STREETLIFE-ACCRA",
+    "--background-index",
+    "-j=4",
+    "--header-insertion=never"
+  ],
+  "C_Cpp.default.compileCommands": "C:/Users/Elijah/Desktop/game/STREETLIFE-ACCRA/compile_commands.json",
+  "files.associations": {
+    "*.h": "cpp",
+    "*.cpp": "cpp",
+    "*.ini": "ini"
+  }
+}

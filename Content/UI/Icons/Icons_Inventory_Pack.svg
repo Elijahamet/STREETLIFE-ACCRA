@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 100" width="500" height="100">
+  <!-- 1. Ghana Card ID -->
+  <g id="Icon_GhanaCard" transform="translate(10, 10)">
+    <rect width="80" height="52" rx="4" fill="#202A36" stroke="#E5A93C" stroke-width="1.5"/>
+    <rect x="8" y="10" width="18" height="22" rx="2" fill="#3D4B5C"/>
+    <line x1="32" y1="14" x2="68" y2="14" stroke="#F3F4F6" stroke-width="2"/>
+    <line x1="32" y1="22" x2="60" y2="22" stroke="#9CA3AF" stroke-width="1.5"/>
+    <line x1="32" y1="28" x2="52" y2="28" stroke="#9CA3AF" stroke-width="1.5"/>
+    <rect x="8" y="38" width="64" height="4" fill="#E5A93C"/>
+  </g>
+
+  <!-- 2. Smartphone -->
+  <g id="Icon_Smartphone" transform="translate(110, 10)">
+    <rect width="36" height="66" rx="6" fill="#141820" stroke="#38BDF8" stroke-width="1.5"/>
+    <rect x="4" y="8" width="28" height="48" rx="2" fill="#0A0F16"/>
+    <line x1="12" y1="4" x2="24" y2="4" stroke="#485568" stroke-width="1.5"/>
+    <circle cx="18" cy="60" r="2.5" fill="#485568"/>
+  </g>
+
+  <!-- 3. Pure Water Sachet -->
+  <g id="Icon_PureWater" transform="translate(190, 10)">
+    <polygon points="10,6 60,6 68,58 2,58" fill="#1A3B5C" fill-opacity="0.8" stroke="#38BDF8" stroke-width="1.5"/>
+    <path d="M 12,20 Q 35,28 58,20" stroke="#60A5FA" stroke-width="2" fill="none"/>
+    <text x="35" y="44" font-family="'Segoe UI', sans-serif" font-size="9" font-weight="900" fill="#E0F2FE" text-anchor="middle">PURE H2O</text>
+  </g>
+
+  <!-- 4. Delivery Package -->
+  <g id="Icon_DeliveryPackage" transform="translate(290, 10)">
+    <polygon points="25,4 65,4 80,24 40,24" fill="#A27038" stroke="#D49A54" stroke-width="1"/>
+    <polygon points="10,24 50,24 50,66 10,66" fill="#845524" stroke="#B87D3B" stroke-width="1"/>
+    <polygon points="50,24 80,24 80,66 50,66" fill="#6E441B" stroke="#B87D3B" stroke-width="1"/>
+    <!-- Fragile tape -->
+    <line x1="10" y1="40" x2="80" y2="40" stroke="#E5A93C" stroke-width="3"/>
+  </g>
+
+  <!-- 5. Trotro Coins -->
+  <g id="Icon_Coins" transform="translate(410, 15)">
+    <circle cx="20" cy="30" r="18" fill="#B87B1D" stroke="#F5C25D" stroke-width="2"/>
+    <circle cx="34" cy="22" r="18" fill="#D99B26" stroke="#F5C25D" stroke-width="2"/>
+    <text x="34" y="27" font-family="'Impact', sans-serif" font-size="14" font-weight="900" fill="#1A1308" text-anchor="middle">₵</text>
+  </g>
+</svg>

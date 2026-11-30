@@ -1,0 +1,167 @@
+[
+  {
+    "directory": "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA",
+    "command": "clang++ -x c++ -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public\\UI -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Intermediate\\Build\\UnrealStub -std=c++20 -DSTREETLIFEACCRA_API= -DUE_BUILD_DEVELOPMENT=1 -DWITH_EDITOR=1 -Wno-unknown-pragmas -c C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\StreetLifeAccra.cpp",
+    "file": "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\StreetLifeAccra.cpp"
+  },
+  {
+    "directory": "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA",
+    "command": "clang++ -x c++-header -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public\\UI -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Intermediate\\Build\\UnrealStub -std=c++20 -DSTREETLIFEACCRA_API= -DUE_BUILD_DEVELOPMENT=1 -DWITH_EDITOR=1 -Wno-unknown-pragmas -c C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\StreetLifeAccra.h",
+    "file": "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\StreetLifeAccra.h"
+  },
+  {
+    "directory": "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA",
+    "command": "clang++ -x c++ -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public\\UI -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Intermediate\\Build\\UnrealStub -std=c++20 -DSTREETLIFEACCRA_API= -DUE_BUILD_DEVELOPMENT=1 -DWITH_EDITOR=1 -Wno-unknown-pragmas -c C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Private\\StreetLifeGameInstance.cpp",
+    "file": "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Private\\StreetLifeGameInstance.cpp"
+  },
+  {
+    "directory": "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA",
+    "command": "clang++ -x c++ -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public\\UI -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Intermediate\\Build\\UnrealStub -std=c++20 -DSTREETLIFEACCRA_API= -DUE_BUILD_DEVELOPMENT=1 -DWITH_EDITOR=1 -Wno-unknown-pragmas -c C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Private\\StreetLifeGameMode.cpp",
+    "file": "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Private\\StreetLifeGameMode.cpp"
+  },
+  {
+    "directory": "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA",
+    "command": "clang++ -x c++ -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public\\UI -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Intermediate\\Build\\UnrealStub -std=c++20 -DSTREETLIFEACCRA_API= -DUE_BUILD_DEVELOPMENT=1 -DWITH_EDITOR=1 -Wno-unknown-pragmas -c C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Private\\StreetLifePlayerController.cpp",
+    "file": "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Private\\StreetLifePlayerController.cpp"
+  },
+  {
+    "directory": "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA",
+    "command": "clang++ -x c++ -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public\\UI -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Intermediate\\Build\\UnrealStub -std=c++20 -DSTREETLIFEACCRA_API= -DUE_BUILD_DEVELOPMENT=1 -DWITH_EDITOR=1 -Wno-unknown-pragmas -c C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Private\\StreetLifeSaveGame.cpp",
+    "file": "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Private\\StreetLifeSaveGame.cpp"
+  },
+  {
+    "directory": "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA",
+    "command": "clang++ -x c++ -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public\\UI -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Intermediate\\Build\\UnrealStub -std=c++20 -DSTREETLIFEACCRA_API= -DUE_BUILD_DEVELOPMENT=1 -DWITH_EDITOR=1 -Wno-unknown-pragmas -c C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Private\\UI\\StreetLifeCharacterCreationWidget.cpp",
+    "file": "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Private\\UI\\StreetLifeCharacterCreationWidget.cpp"
+  },
+  {
+    "directory": "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA",
+    "command": "clang++ -x c++ -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public\\UI -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Intermediate\\Build\\UnrealStub -std=c++20 -DSTREETLIFEACCRA_API= -DUE_BUILD_DEVELOPMENT=1 -DWITH_EDITOR=1 -Wno-unknown-pragmas -c C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Private\\UI\\StreetLifeConfirmationDialog.cpp",
+    "file": "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Private\\UI\\StreetLifeConfirmationDialog.cpp"
+  },
+  {
+    "directory": "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA",
+    "command": "clang++ -x c++ -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public\\UI -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Intermediate\\Build\\UnrealStub -std=c++20 -DSTREETLIFEACCRA_API= -DUE_BUILD_DEVELOPMENT=1 -DWITH_EDITOR=1 -Wno-unknown-pragmas -c C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Private\\UI\\StreetLifeDialogueWidget.cpp",
+    "file": "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Private\\UI\\StreetLifeDialogueWidget.cpp"
+  },
+  {
+    "directory": "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA",
+    "command": "clang++ -x c++ -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public\\UI -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Intermediate\\Build\\UnrealStub -std=c++20 -DSTREETLIFEACCRA_API= -DUE_BUILD_DEVELOPMENT=1 -DWITH_EDITOR=1 -Wno-unknown-pragmas -c C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Private\\UI\\StreetLifeHUDWidget.cpp",
+    "file": "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Private\\UI\\StreetLifeHUDWidget.cpp"
+  },
+  {
+    "directory": "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA",
+    "command": "clang++ -x c++ -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public\\UI -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Intermediate\\Build\\UnrealStub -std=c++20 -DSTREETLIFEACCRA_API= -DUE_BUILD_DEVELOPMENT=1 -DWITH_EDITOR=1 -Wno-unknown-pragmas -c C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Private\\UI\\StreetLifeInventoryWidget.cpp",
+    "file": "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Private\\UI\\StreetLifeInventoryWidget.cpp"
+  },
+  {
+    "directory": "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA",
+    "command": "clang++ -x c++ -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public\\UI -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Intermediate\\Build\\UnrealStub -std=c++20 -DSTREETLIFEACCRA_API= -DUE_BUILD_DEVELOPMENT=1 -DWITH_EDITOR=1 -Wno-unknown-pragmas -c C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Private\\UI\\StreetLifeMainMenuWidget.cpp",
+    "file": "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Private\\UI\\StreetLifeMainMenuWidget.cpp"
+  },
+  {
+    "directory": "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA",
+    "command": "clang++ -x c++ -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public\\UI -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Intermediate\\Build\\UnrealStub -std=c++20 -DSTREETLIFEACCRA_API= -DUE_BUILD_DEVELOPMENT=1 -DWITH_EDITOR=1 -Wno-unknown-pragmas -c C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Private\\UI\\StreetLifeMissionWidget.cpp",
+    "file": "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Private\\UI\\StreetLifeMissionWidget.cpp"
+  },
+  {
+    "directory": "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA",
+    "command": "clang++ -x c++ -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public\\UI -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Intermediate\\Build\\UnrealStub -std=c++20 -DSTREETLIFEACCRA_API= -DUE_BUILD_DEVELOPMENT=1 -DWITH_EDITOR=1 -Wno-unknown-pragmas -c C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Private\\UI\\StreetLifeNotificationWidget.cpp",
+    "file": "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Private\\UI\\StreetLifeNotificationWidget.cpp"
+  },
+  {
+    "directory": "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA",
+    "command": "clang++ -x c++ -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public\\UI -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Intermediate\\Build\\UnrealStub -std=c++20 -DSTREETLIFEACCRA_API= -DUE_BUILD_DEVELOPMENT=1 -DWITH_EDITOR=1 -Wno-unknown-pragmas -c C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Private\\UI\\StreetLifePauseMenuWidget.cpp",
+    "file": "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Private\\UI\\StreetLifePauseMenuWidget.cpp"
+  },
+  {
+    "directory": "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA",
+    "command": "clang++ -x c++ -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public\\UI -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Intermediate\\Build\\UnrealStub -std=c++20 -DSTREETLIFEACCRA_API= -DUE_BUILD_DEVELOPMENT=1 -DWITH_EDITOR=1 -Wno-unknown-pragmas -c C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Private\\UI\\StreetLifeSettingsWidget.cpp",
+    "file": "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Private\\UI\\StreetLifeSettingsWidget.cpp"
+  },
+  {
+    "directory": "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA",
+    "command": "clang++ -x c++ -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public\\UI -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Intermediate\\Build\\UnrealStub -std=c++20 -DSTREETLIFEACCRA_API= -DUE_BUILD_DEVELOPMENT=1 -DWITH_EDITOR=1 -Wno-unknown-pragmas -c C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Private\\UI\\StreetLifeWorldMapWidget.cpp",
+    "file": "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Private\\UI\\StreetLifeWorldMapWidget.cpp"
+  },
+  {
+    "directory": "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA",
+    "command": "clang++ -x c++-header -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public\\UI -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Intermediate\\Build\\UnrealStub -std=c++20 -DSTREETLIFEACCRA_API= -DUE_BUILD_DEVELOPMENT=1 -DWITH_EDITOR=1 -Wno-unknown-pragmas -c C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public\\StreetLifeGameInstance.h",
+    "file": "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public\\StreetLifeGameInstance.h"
+  },
+  {
+    "directory": "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA",
+    "command": "clang++ -x c++-header -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public\\UI -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Intermediate\\Build\\UnrealStub -std=c++20 -DSTREETLIFEACCRA_API= -DUE_BUILD_DEVELOPMENT=1 -DWITH_EDITOR=1 -Wno-unknown-pragmas -c C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public\\StreetLifeGameMode.h",
+    "file": "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public\\StreetLifeGameMode.h"
+  },
+  {
+    "directory": "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA",
+    "command": "clang++ -x c++-header -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public\\UI -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Intermediate\\Build\\UnrealStub -std=c++20 -DSTREETLIFEACCRA_API= -DUE_BUILD_DEVELOPMENT=1 -DWITH_EDITOR=1 -Wno-unknown-pragmas -c C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public\\StreetLifePlayerController.h",
+    "file": "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public\\StreetLifePlayerController.h"
+  },
+  {
+    "directory": "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA",
+    "command": "clang++ -x c++-header -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public\\UI -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Intermediate\\Build\\UnrealStub -std=c++20 -DSTREETLIFEACCRA_API= -DUE_BUILD_DEVELOPMENT=1 -DWITH_EDITOR=1 -Wno-unknown-pragmas -c C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public\\StreetLifeSaveGame.h",
+    "file": "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public\\StreetLifeSaveGame.h"
+  },
+  {
+    "directory": "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA",
+    "command": "clang++ -x c++-header -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public\\UI -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Intermediate\\Build\\UnrealStub -std=c++20 -DSTREETLIFEACCRA_API= -DUE_BUILD_DEVELOPMENT=1 -DWITH_EDITOR=1 -Wno-unknown-pragmas -c C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public\\StreetLifeUITypes.h",
+    "file": "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public\\StreetLifeUITypes.h"
+  },
+  {
+    "directory": "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA",
+    "command": "clang++ -x c++-header -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public\\UI -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Intermediate\\Build\\UnrealStub -std=c++20 -DSTREETLIFEACCRA_API= -DUE_BUILD_DEVELOPMENT=1 -DWITH_EDITOR=1 -Wno-unknown-pragmas -c C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public\\UI\\StreetLifeCharacterCreationWidget.h",
+    "file": "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public\\UI\\StreetLifeCharacterCreationWidget.h"
+  },
+  {
+    "directory": "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA",
+    "command": "clang++ -x c++-header -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public\\UI -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Intermediate\\Build\\UnrealStub -std=c++20 -DSTREETLIFEACCRA_API= -DUE_BUILD_DEVELOPMENT=1 -DWITH_EDITOR=1 -Wno-unknown-pragmas -c C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public\\UI\\StreetLifeConfirmationDialog.h",
+    "file": "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public\\UI\\StreetLifeConfirmationDialog.h"
+  },
+  {
+    "directory": "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA",
+    "command": "clang++ -x c++-header -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public\\UI -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Intermediate\\Build\\UnrealStub -std=c++20 -DSTREETLIFEACCRA_API= -DUE_BUILD_DEVELOPMENT=1 -DWITH_EDITOR=1 -Wno-unknown-pragmas -c C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public\\UI\\StreetLifeDialogueWidget.h",
+    "file": "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public\\UI\\StreetLifeDialogueWidget.h"
+  },
+  {
+    "directory": "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA",
+    "command": "clang++ -x c++-header -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public\\UI -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Intermediate\\Build\\UnrealStub -std=c++20 -DSTREETLIFEACCRA_API= -DUE_BUILD_DEVELOPMENT=1 -DWITH_EDITOR=1 -Wno-unknown-pragmas -c C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public\\UI\\StreetLifeHUDWidget.h",
+    "file": "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public\\UI\\StreetLifeHUDWidget.h"
+  },
+  {
+    "directory": "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA",
+    "command": "clang++ -x c++-header -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public\\UI -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Intermediate\\Build\\UnrealStub -std=c++20 -DSTREETLIFEACCRA_API= -DUE_BUILD_DEVELOPMENT=1 -DWITH_EDITOR=1 -Wno-unknown-pragmas -c C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public\\UI\\StreetLifeInventoryWidget.h",
+    "file": "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public\\UI\\StreetLifeInventoryWidget.h"
+  },
+  {
+    "directory": "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA",
+    "command": "clang++ -x c++-header -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public\\UI -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Intermediate\\Build\\UnrealStub -std=c++20 -DSTREETLIFEACCRA_API= -DUE_BUILD_DEVELOPMENT=1 -DWITH_EDITOR=1 -Wno-unknown-pragmas -c C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public\\UI\\StreetLifeMainMenuWidget.h",
+    "file": "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public\\UI\\StreetLifeMainMenuWidget.h"
+  },
+  {
+    "directory": "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA",
+    "command": "clang++ -x c++-header -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public\\UI -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Intermediate\\Build\\UnrealStub -std=c++20 -DSTREETLIFEACCRA_API= -DUE_BUILD_DEVELOPMENT=1 -DWITH_EDITOR=1 -Wno-unknown-pragmas -c C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public\\UI\\StreetLifeMissionWidget.h",
+    "file": "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public\\UI\\StreetLifeMissionWidget.h"
+  },
+  {
+    "directory": "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA",
+    "command": "clang++ -x c++-header -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public\\UI -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Intermediate\\Build\\UnrealStub -std=c++20 -DSTREETLIFEACCRA_API= -DUE_BUILD_DEVELOPMENT=1 -DWITH_EDITOR=1 -Wno-unknown-pragmas -c C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public\\UI\\StreetLifeNotificationWidget.h",
+    "file": "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public\\UI\\StreetLifeNotificationWidget.h"
+  },
+  {
+    "directory": "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA",
+    "command": "clang++ -x c++-header -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public\\UI -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Intermediate\\Build\\UnrealStub -std=c++20 -DSTREETLIFEACCRA_API= -DUE_BUILD_DEVELOPMENT=1 -DWITH_EDITOR=1 -Wno-unknown-pragmas -c C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public\\UI\\StreetLifePauseMenuWidget.h",
+    "file": "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public\\UI\\StreetLifePauseMenuWidget.h"
+  },
+  {
+    "directory": "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA",
+    "command": "clang++ -x c++-header -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public\\UI -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Intermediate\\Build\\UnrealStub -std=c++20 -DSTREETLIFEACCRA_API= -DUE_BUILD_DEVELOPMENT=1 -DWITH_EDITOR=1 -Wno-unknown-pragmas -c C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public\\UI\\StreetLifeSettingsWidget.h",
+    "file": "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public\\UI\\StreetLifeSettingsWidget.h"
+  },
+  {
+    "directory": "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA",
+    "command": "clang++ -x c++-header -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public\\UI -IC:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Intermediate\\Build\\UnrealStub -std=c++20 -DSTREETLIFEACCRA_API= -DUE_BUILD_DEVELOPMENT=1 -DWITH_EDITOR=1 -Wno-unknown-pragmas -c C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public\\UI\\StreetLifeWorldMapWidget.h",
+    "file": "C:\\Users\\Elijah\\Desktop\\game\\STREETLIFE-ACCRA\\Source\\StreetLifeAccra\\Public\\UI\\StreetLifeWorldMapWidget.h"
+  }
+]

@@ -1,0 +1,198 @@
+{
+  "Project": "STREETLIFE: ACCRA",
+  "EngineVersion": "Unreal Engine 5.4+",
+  "UIFramework": "Unreal Motion Graphics (UMG) + Slate Core",
+  "BaseNativeModule": "StreetLifeAccra",
+  "DesignResolution": { "Width": 1920, "Height": 1080 },
+  "Widgets": [
+    {
+      "BlueprintName": "WBP_MainMenu",
+      "NativeParentClass": "UStreetLifeMainMenuWidget",
+      "AssetPath": "/Game/UI/Widgets/WBP_MainMenu",
+      "BoundWidgets": {
+        "Btn_NewGame": { "Type": "UButton", "Slot": "CanvasPanelSlot", "Anchor": "Left", "Position": [120, 420], "Size": [340, 56] },
+        "Btn_Continue": { "Type": "UButton", "Slot": "CanvasPanelSlot", "Anchor": "Left", "Position": [120, 490], "Size": [340, 56] },
+        "Btn_LoadGame": { "Type": "UButton", "Slot": "CanvasPanelSlot", "Anchor": "Left", "Position": [120, 560], "Size": [340, 56] },
+        "Btn_Settings": { "Type": "UButton", "Slot": "CanvasPanelSlot", "Anchor": "Left", "Position": [120, 630], "Size": [340, 56] },
+        "Btn_Credits": { "Type": "UButton", "Slot": "CanvasPanelSlot", "Anchor": "Left", "Position": [120, 700], "Size": [340, 56] },
+        "Btn_Exit": { "Type": "UButton", "Slot": "CanvasPanelSlot", "Anchor": "Left", "Position": [120, 770], "Size": [340, 56] },
+        "Text_Tagline": { "Type": "UTextBlock", "Slot": "CanvasPanelSlot", "Text": "YOUR CITY. YOUR STORY. YOUR RULES.", "Color": "#E5A93C" },
+        "Text_Version": { "Type": "UTextBlock", "Slot": "CanvasPanelSlot", "Text": "BUILD v0.1.0-ALPHA (ACCRA)", "Color": "#9CA3AF" },
+        "SubPanelSwitcher": { "Type": "UWidgetSwitcher", "Slot": "CanvasPanelSlot", "Position": [520, 180], "Size": [1280, 760] }
+      },
+      "Animations": ["PlayMenuIntroAnim", "PlayTransitionToPanelAnim"]
+    },
+    {
+      "BlueprintName": "WBP_GameHUD",
+      "NativeParentClass": "UStreetLifeHUDWidget",
+      "AssetPath": "/Game/UI/Widgets/WBP_GameHUD",
+      "BoundWidgets": {
+        "Text_Time": { "Type": "UTextBlock", "Anchor": "TopRight", "Position": [-360, 48], "Font": "MonospacedBold" },
+        "Text_Money": { "Type": "UTextBlock", "Anchor": "TopRight", "Position": [-220, 48], "Font": "MonospacedBold", "Color": "#10B981" },
+        "Text_LocationDistrict": { "Type": "UTextBlock", "Anchor": "TopRight", "Position": [-420, 84], "Font": "DisplayBold", "Color": "#E5A93C" },
+        "MinimapContainer": { "Type": "UWidget", "Anchor": "BottomLeft", "Position": [64, -260], "Size": [220, 220] },
+        "Img_MinimapRadar": { "Type": "UImage", "Brush": "/Game/UI/Art/T_Minimap_Radar" },
+        "Img_PlayerBlip": { "Type": "UImage", "Brush": "/Game/UI/Art/T_PlayerBlip" },
+        "Bar_Health": { "Type": "UProgressBar", "Anchor": "BottomRight", "Position": [-320, -110], "Size": [250, 14], "FillColor": "#DC2626" },
+        "Bar_Stamina": { "Type": "UProgressBar", "Anchor": "BottomRight", "Position": [-320, -88], "Size": [250, 10], "FillColor": "#F59E0B" },
+        "VehicleTelemetryContainer": { "Type": "UWidget", "Anchor": "BottomRight", "Position": [-580, -120], "Size": [240, 80] },
+        "Text_VehicleSpeed": { "Type": "UTextBlock", "Text": "0 KM/H", "Font": "DisplayBold" },
+        "Bar_VehicleFuel": { "Type": "UProgressBar", "FillColor": "#10B981" },
+        "MissionTrackerContainer": { "Type": "UWidget", "Anchor": "TopLeft", "Position": [64, 48], "Size": [420, 120] },
+        "Text_MissionTitle": { "Type": "UTextBlock", "Color": "#E5A93C", "Font": "DisplayBold" },
+        "Text_MissionObjective": { "Type": "UTextBlock", "Color": "#F3F4F6" },
+        "Text_WaypointDistance": { "Type": "UTextBlock", "Color": "#38BDF8" },
+        "Text_MissionProgress": { "Type": "UTextBlock", "Color": "#9CA3AF" },
+        "InteractionPromptContainer": { "Type": "UWidget", "Anchor": "CenterBottom", "Position": [0, -180], "Alignment": [0.5, 0.5] },
+        "Text_InteractionAction": { "Type": "UTextBlock", "Font": "SemiBold" }
+      }
+    },
+    {
+      "BlueprintName": "WBP_PauseMenu",
+      "NativeParentClass": "UStreetLifePauseMenuWidget",
+      "AssetPath": "/Game/UI/Widgets/WBP_PauseMenu",
+      "BoundWidgets": {
+        "Btn_Resume": { "Type": "UButton", "Label": "RESUME GAME" },
+        "Btn_Map": { "Type": "UButton", "Label": "WORLD MAP [M]" },
+        "Btn_Missions": { "Type": "UButton", "Label": "MISSIONS [J]" },
+        "Btn_Character": { "Type": "UButton", "Label": "CHARACTER PROFILE" },
+        "Btn_Inventory": { "Type": "UButton", "Label": "INVENTORY [I]" },
+        "Btn_Settings": { "Type": "UButton", "Label": "SETTINGS" },
+        "Btn_SaveGame": { "Type": "UButton", "Label": "SAVE GAME" },
+        "Btn_MainMenu": { "Type": "UButton", "Label": "MAIN MENU" },
+        "Text_SaveStatus": { "Type": "UTextBlock", "Color": "#10B981" },
+        "Text_PlayerDistrict": { "Type": "UTextBlock", "Color": "#E5A93C" },
+        "Text_PlayerWallet": { "Type": "UTextBlock", "Color": "#10B981" }
+      }
+    },
+    {
+      "BlueprintName": "WBP_CharacterCreation",
+      "NativeParentClass": "UStreetLifeCharacterCreationWidget",
+      "AssetPath": "/Game/UI/Widgets/WBP_CharacterCreation",
+      "BoundWidgets": {
+        "Input_CharacterName": { "Type": "UEditableTextBox", "DefaultText": "Kojo Mensah" },
+        "Btn_GenderMale": { "Type": "UButton", "Label": "MALE" },
+        "Btn_GenderFemale": { "Type": "UButton", "Label": "FEMALE" },
+        "Btn_SkinPrev": { "Type": "UButton" }, "Btn_SkinNext": { "Type": "UButton" }, "Text_SkinLabel": { "Type": "UTextBlock" },
+        "Btn_HairPrev": { "Type": "UButton" }, "Btn_HairNext": { "Type": "UButton" }, "Text_HairLabel": { "Type": "UTextBlock" },
+        "Btn_TopPrev": { "Type": "UButton" }, "Btn_TopNext": { "Type": "UButton" }, "Text_TopLabel": { "Type": "UTextBlock" },
+        "Btn_BottomPrev": { "Type": "UButton" }, "Btn_BottomNext": { "Type": "UButton" }, "Text_BottomLabel": { "Type": "UTextBlock" },
+        "Btn_ShoesPrev": { "Type": "UButton" }, "Btn_ShoesNext": { "Type": "UButton" }, "Text_ShoesLabel": { "Type": "UTextBlock" },
+        "Btn_Confirm": { "Type": "UButton", "Label": "ENTER ACCRA" },
+        "Btn_Back": { "Type": "UButton", "Label": "BACK" }
+      }
+    },
+    {
+      "BlueprintName": "WBP_WorldMap",
+      "NativeParentClass": "UStreetLifeWorldMapWidget",
+      "AssetPath": "/Game/UI/Widgets/WBP_WorldMap",
+      "BoundWidgets": {
+        "MapCanvas": { "Type": "UCanvasPanel" },
+        "Img_AccraCityMap": { "Type": "UImage", "Brush": "/Game/UI/Art/T_Accra_City_VectorMap" },
+        "Img_PlayerIcon": { "Type": "UImage", "Brush": "/Game/UI/Art/T_PlayerBlip" },
+        "Img_ActiveWaypoint": { "Type": "UImage", "Brush": "/Game/UI/Art/T_WaypointMarker" },
+        "Text_CurrentDistrict": { "Type": "UTextBlock" },
+        "Btn_ZoomIn": { "Type": "UButton" },
+        "Btn_ZoomOut": { "Type": "UButton" },
+        "Btn_CenterPlayer": { "Type": "UButton" },
+        "Btn_Close": { "Type": "UButton" }
+      }
+    },
+    {
+      "BlueprintName": "WBP_MissionScreen",
+      "NativeParentClass": "UStreetLifeMissionWidget",
+      "AssetPath": "/Game/UI/Widgets/WBP_MissionScreen",
+      "BoundWidgets": {
+        "Tab_All": { "Type": "UButton" }, "Tab_Main": { "Type": "UButton" }, "Tab_Side": { "Type": "UButton" }, "Tab_Completed": { "Type": "UButton" },
+        "MissionListScroll": { "Type": "UScrollBox" },
+        "Text_DetailTitle": { "Type": "UTextBlock" },
+        "Text_DetailDistrict": { "Type": "UTextBlock" },
+        "Text_DetailDescription": { "Type": "UTextBlock" },
+        "Text_DetailReward": { "Type": "UTextBlock" },
+        "ObjectivesContainer": { "Type": "UVerticalBox" },
+        "Btn_TrackMission": { "Type": "UButton" },
+        "Btn_Close": { "Type": "UButton" }
+      }
+    },
+    {
+      "BlueprintName": "WBP_Inventory",
+      "NativeParentClass": "UStreetLifeInventoryWidget",
+      "AssetPath": "/Game/UI/Widgets/WBP_Inventory",
+      "BoundWidgets": {
+        "Tab_Personal": { "Type": "UButton" }, "Tab_Consumables": { "Type": "UButton" }, "Tab_Tools": { "Type": "UButton" }, "Tab_Documents": { "Type": "UButton" }, "Tab_Misc": { "Type": "UButton" },
+        "ItemGridScroll": { "Type": "UScrollBox" },
+        "Text_ItemName": { "Type": "UTextBlock" },
+        "Text_ItemCategory": { "Type": "UTextBlock" },
+        "Text_ItemDescription": { "Type": "UTextBlock" },
+        "Text_ItemStats": { "Type": "UTextBlock" },
+        "Btn_UseItem": { "Type": "UButton" },
+        "Btn_DropItem": { "Type": "UButton" },
+        "Btn_Close": { "Type": "UButton" },
+        "Text_WalletBalance": { "Type": "UTextBlock" }
+      }
+    },
+    {
+      "BlueprintName": "WBP_Settings",
+      "NativeParentClass": "UStreetLifeSettingsWidget",
+      "AssetPath": "/Game/UI/Widgets/WBP_Settings",
+      "BoundWidgets": {
+        "Tab_Display": { "Type": "UButton" }, "Tab_Graphics": { "Type": "UButton" }, "Tab_Audio": { "Type": "UButton" }, "Tab_Controls": { "Type": "UButton" }, "Tab_Gameplay": { "Type": "UButton" },
+        "CategorySwitcher": { "Type": "UWidgetSwitcher" },
+        "Combo_Resolution": { "Type": "UComboBoxString" },
+        "Combo_WindowMode": { "Type": "UComboBoxString" },
+        "Check_VSync": { "Type": "UCheckBox" },
+        "Slider_Brightness": { "Type": "USlider" },
+        "Combo_OverallQuality": { "Type": "UComboBoxString" },
+        "Slider_MasterVolume": { "Type": "USlider" },
+        "Slider_MusicVolume": { "Type": "USlider" },
+        "Slider_SFXVolume": { "Type": "USlider" },
+        "Slider_DialogueVolume": { "Type": "USlider" },
+        "Slider_MouseSensitivity": { "Type": "USlider" },
+        "Check_InvertY": { "Type": "UCheckBox" },
+        "Check_Subtitles": { "Type": "UCheckBox" },
+        "Btn_Apply": { "Type": "UButton" },
+        "Btn_ResetDefaults": { "Type": "UButton" },
+        "Btn_Close": { "Type": "UButton" }
+      }
+    },
+    {
+      "BlueprintName": "WBP_Notification",
+      "NativeParentClass": "UStreetLifeNotificationWidget",
+      "AssetPath": "/Game/UI/Widgets/WBP_Notification",
+      "BoundWidgets": {
+        "NotificationBanner": { "Type": "UBorder" },
+        "Text_NotificationType": { "Type": "UTextBlock" },
+        "Text_NotificationTitle": { "Type": "UTextBlock" },
+        "Text_NotificationMessage": { "Type": "UTextBlock" },
+        "Text_NotificationValue": { "Type": "UTextBlock" },
+        "Img_NotificationIcon": { "Type": "UImage" }
+      }
+    },
+    {
+      "BlueprintName": "WBP_Dialogue",
+      "NativeParentClass": "UStreetLifeDialogueWidget",
+      "AssetPath": "/Game/UI/Widgets/WBP_Dialogue",
+      "BoundWidgets": {
+        "Text_SpeakerName": { "Type": "UTextBlock" },
+        "Text_DialogueContent": { "Type": "UTextBlock" },
+        "Img_SpeakerPortrait": { "Type": "UImage" },
+        "ChoicesContainer": { "Type": "UVerticalBox" },
+        "Btn_Continue": { "Type": "UButton" },
+        "Btn_ExitDialogue": { "Type": "UButton" }
+      }
+    },
+    {
+      "BlueprintName": "WBP_ConfirmationDialog",
+      "NativeParentClass": "UStreetLifeConfirmationDialog",
+      "AssetPath": "/Game/UI/Widgets/WBP_ConfirmationDialog",
+      "BoundWidgets": {
+        "Text_DialogTitle": { "Type": "UTextBlock" },
+        "Text_DialogMessage": { "Type": "UTextBlock" },
+        "Btn_Confirm": { "Type": "UButton" },
+        "Text_ConfirmLabel": { "Type": "UTextBlock" },
+        "Btn_Cancel": { "Type": "UButton" },
+        "Text_CancelLabel": { "Type": "UTextBlock" }
+      }
+    }
+  ]
+}

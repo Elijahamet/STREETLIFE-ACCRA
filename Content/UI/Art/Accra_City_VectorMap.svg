@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080">
+  <defs>
+    <radialGradient id="oceanGrad" cx="50%" cy="100%" r="70%">
+      <stop offset="0%" stop-color="#0a1a28"/>
+      <stop offset="100%" stop-color="#050c14"/>
+    </radialGradient>
+    <radialGradient id="landGrad" cx="50%" cy="30%" r="80%">
+      <stop offset="0%" stop-color="#141820"/>
+      <stop offset="100%" stop-color="#0a0c10"/>
+    </radialGradient>
+    <filter id="cityGlow">
+      <feGaussianBlur stdDeviation="6" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+  </defs>
+
+  <!-- Land Base -->
+  <rect width="1920" height="1080" fill="url(#landGrad)"/>
+
+  <!-- Tactical Grid Lines -->
+  <g stroke="#1a2230" stroke-width="1" opacity="0.6">
+    <line x1="160" y1="0" x2="160" y2="1080"/>
+    <line x1="320" y1="0" x2="320" y2="1080"/>
+    <line x1="480" y1="0" x2="480" y2="1080"/>
+    <line x1="640" y1="0" x2="640" y2="1080"/>
+    <line x1="800" y1="0" x2="800" y2="1080"/>
+    <line x1="960" y1="0" x2="960" y2="1080"/>
+    <line x1="1120" y1="0" x2="1120" y2="1080"/>
+    <line x1="1280" y1="0" x2="1280" y2="1080"/>
+    <line x1="1440" y1="0" x2="1440" y2="1080"/>
+    <line x1="1600" y1="0" x2="1600" y2="1080"/>
+    <line x1="1760" y1="0" x2="1760" y2="1080"/>
+
+    <line x1="0" y1="120" x2="1920" y2="120"/>
+    <line x1="0" y1="240" x2="1920" y2="240"/>
+    <line x1="0" y1="360" x2="1920" y2="360"/>
+    <line x1="0" y1="480" x2="1920" y2="480"/>
+    <line x1="0" y1="600" x2="1920" y2="600"/>
+    <line x1="0" y1="720" x2="1920" y2="720"/>
+    <line x1="0" y1="840" x2="1920" y2="840"/>
+    <line x1="0" y1="960" x2="1920" y2="960"/>
+  </g>
+
+  <!-- Gulf of Guinea (Ocean Coastline) -->
+  <path d="M 0,840 C 240,860 420,890 620,870 C 850,840 1080,820 1320,850 C 1580,880 1780,850 1920,820 L 1920,1080 L 0,1080 Z" fill="url(#oceanGrad)" stroke="#1e3a5f" stroke-width="3"/>
+
+  <!-- Korle Lagoon -->
+  <path d="M 460,880 C 440,780 430,720 480,680 C 510,650 530,680 500,750 C 490,810 510,870 510,870 Z" fill="#081422" stroke="#16304d" stroke-width="2"/>
+
+  <!-- Major Expressways & Highways (Ring Road, George Walker Bush Hwy, Liberation Rd) -->
+  <g fill="none" stroke="#2c3545" stroke-linecap="round" stroke-linejoin="round">
+    <!-- N1 George Bush Highway -->
+    <path d="M 100,280 C 500,290 900,310 1300,280 C 1550,260 1750,240 1920,230" stroke="#3d4960" stroke-width="10"/>
+    <path d="M 100,280 C 500,290 900,310 1300,280 C 1550,260 1750,240 1920,230" stroke="#e5a93c" stroke-width="2" stroke-dasharray="8 8"/>
+
+    <!-- Ring Road Central & South Loop -->
+    <path d="M 500,680 C 520,520 620,440 820,440 C 1040,440 1180,540 1140,700 C 1100,780 920,820 700,820 C 580,820 510,750 500,680 Z" stroke="#343f54" stroke-width="8"/>
+
+    <!-- Liberation Road to Airport -->
+    <path d="M 820,440 L 1150,280" stroke="#3d4960" stroke-width="9"/>
+
+    <!-- High Street / Coast Road -->
+    <path d="M 150,830 C 450,860 700,820 1000,810 C 1300,830 1600,840 1920,810" stroke="#303b4e" stroke-width="7"/>
+
+    <!-- Secondary City Arterials -->
+    <line x1="820" y1="440" x2="820" y2="780" stroke="#252e3d" stroke-width="5"/>
+    <line x1="960" y1="480" x2="960" y2="760" stroke="#252e3d" stroke-width="5"/>
+    <line x1="1150" y1="280" x2="1400" y2="400" stroke="#252e3d" stroke-width="5"/>
+    <line x1="1400" y1="400" x2="1350" y2="820" stroke="#252e3d" stroke-width="5"/>
+  </g>
+
+  <!-- District Polygons & Heat Zones -->
+  <!-- 1. Jamestown Old Town -->
+  <polygon points="400,750 540,740 560,860 380,860" fill="#e5a93c" fill-opacity="0.08" stroke="#e5a93c" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <!-- 2. Makola Central -->
+  <polygon points="620,620 780,610 770,720 600,710" fill="#38bdf8" fill-opacity="0.08" stroke="#38bdf8" stroke-width="1.5"/>
+  <!-- 3. Osu Oxford Street -->
+  <polygon points="940,620 1120,610 1140,780 960,770" fill="#e5a93c" fill-opacity="0.12" stroke="#e5a93c" stroke-width="2"/>
+  <!-- 4. Kwame Nkrumah Circle -->
+  <circle cx="820" cy="440" r="45" fill="#f59e0b" fill-opacity="0.15" stroke="#f59e0b" stroke-width="2"/>
+  <!-- 5. Airport City -->
+  <polygon points="1100,260 1320,250 1340,360 1120,370" fill="#10b981" fill-opacity="0.08" stroke="#10b981" stroke-width="1.5"/>
+  <!-- 6. East Legon -->
+  <polygon points="1350,180 1620,160 1640,300 1380,310" fill="#a855f7" fill-opacity="0.08" stroke="#a855f7" stroke-width="1.5"/>
+  <!-- 7. Labadi Coast -->
+  <polygon points="1280,780 1520,770 1540,860 1270,860" fill="#38bdf8" fill-opacity="0.08" stroke="#38bdf8" stroke-width="1.5"/>
+
+  <!-- District Labels -->
+  <g font-family="'Segoe UI', 'Arial', sans-serif" font-weight="900" letter-spacing="3">
+    <text x="410" y="810" font-size="16" fill="#F3F4F6">JAMESTOWN</text>
+    <text x="410" y="830" font-size="10" fill="#E5A93C" font-weight="700">HARBOR &amp; LIGHTHOUSE</text>
+
+    <text x="630" y="665" font-size="18" fill="#F3F4F6">MAKOLA MARKET</text>
+    <text x="630" y="685" font-size="11" fill="#38BDF8" font-weight="700">CENTRAL TRADING HUB</text>
+
+    <text x="980" y="680" font-size="20" fill="#F3F4F6">OSU</text>
+    <text x="980" y="700" font-size="12" fill="#E5A93C" font-weight="700">OXFORD STREET COMMERCIAL</text>
+
+    <text x="760" y="380" font-size="16" fill="#F3F4F6">K. NKRUMAH CIRCLE</text>
+    <text x="760" y="398" font-size="11" fill="#F59E0B" font-weight="700">CENTRAL TRANSIT TERMINAL</text>
+
+    <text x="1150" y="315" font-size="18" fill="#F3F4F6">AIRPORT CITY</text>
+    <text x="1150" y="335" font-size="11" fill="#10B981" font-weight="700">KIA TERMINAL 3 &amp; CORPORATE</text>
+
+    <text x="1410" y="240" font-size="20" fill="#F3F4F6">EAST LEGON</text>
+    <text x="1410" y="260" font-size="11" fill="#A855F7" font-weight="700">LUXURY ESTATES &amp; RESIDENCES</text>
+
+    <text x="1310" y="820" font-size="18" fill="#F3F4F6">LABADI BEACH</text>
+    <text x="1310" y="838" font-size="11" fill="#38BDF8" font-weight="700">COASTAL RESORT &amp; MARINA</text>
+
+    <!-- Ocean Label -->
+    <text x="860" y="980" font-size="24" fill="#1b3045" letter-spacing="8">GULF OF GUINEA</text>
+  </g>
+
+  <!-- Key Map Markers -->
+  <!-- Player Location Indicator in Osu -->
+  <g transform="translate(1040, 690)">
+    <circle cx="0" cy="0" r="18" fill="#e5a93c" fill-opacity="0.3"/>
+    <circle cx="0" cy="0" r="8" fill="#e5a93c" stroke="#ffffff" stroke-width="2"/>
+    <polygon points="0,-16 6,-6 -6,-6" fill="#ffffff"/>
+  </g>
+
+  <!-- Active Mission Waypoint in Makola -->
+  <g transform="translate(710, 660)">
+    <circle cx="0" cy="0" r="16" fill="#38bdf8" fill-opacity="0.3"/>
+    <polygon points="0,-12 10,0 0,12 -10,0" fill="#38bdf8" stroke="#ffffff" stroke-width="1.5"/>
+    <circle cx="0" cy="0" r="3" fill="#ffffff"/>
+  </g>
+
+  <!-- Safehouse Marker in Jamestown -->
+  <g transform="translate(470, 790)">
+    <polygon points="0,-12 12,0 8,12 -8,12 -12,0" fill="#10b981" stroke="#ffffff" stroke-width="1.5"/>
+    <text x="0" y="4" font-family="'Segoe UI', sans-serif" font-size="9" font-weight="900" fill="#ffffff" text-anchor="middle">H</text>
+  </g>
+
+  <!-- Map Compass Rose -->
+  <g transform="translate(1760, 160)">
+    <circle cx="0" cy="0" r="50" fill="#12151b" stroke="#2d3545" stroke-width="2"/>
+    <polygon points="0,-42 8,-8 0,0 -8,-8" fill="#e5a93c"/>
+    <polygon points="0,42 8,8 0,0 -8,8" fill="#4b5563"/>
+    <polygon points="42,0 8,8 0,0 8,-8" fill="#4b5563"/>
+    <polygon points="-42,0 -8,8 0,0 -8,-8" fill="#4b5563"/>
+    <text x="0" y="-48" font-family="'Segoe UI', sans-serif" font-size="14" font-weight="900" fill="#e5a93c" text-anchor="middle">N</text>
+    <text x="0" y="60" font-family="'Segoe UI', sans-serif" font-size="11" font-weight="700" fill="#9ca3af" text-anchor="middle">S</text>
+    <text x="56" y="4" font-family="'Segoe UI', sans-serif" font-size="11" font-weight="700" fill="#9ca3af" text-anchor="middle">E</text>
+    <text x="-56" y="4" font-family="'Segoe UI', sans-serif" font-size="11" font-weight="700" fill="#9ca3af" text-anchor="middle">W</text>
+  </g>
+</svg>

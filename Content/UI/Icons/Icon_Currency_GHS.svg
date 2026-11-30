@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <radialGradient id="coinGrad" cx="35%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#FCE588"/>
+      <stop offset="40%" stop-color="#E5A93C"/>
+      <stop offset="85%" stop-color="#A56E13"/>
+      <stop offset="100%" stop-color="#6E4405"/>
+    </radialGradient>
+    <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFEBB0"/>
+      <stop offset="100%" stop-color="#80540C"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Outer Bevel Ring -->
+  <circle cx="60" cy="60" r="56" fill="url(#coinGrad)" stroke="url(#ringGrad)" stroke-width="4"/>
+  <circle cx="60" cy="60" r="48" fill="none" stroke="#6E4405" stroke-width="2" stroke-dasharray="3 3"/>
+
+  <!-- Ghana Cedi Symbol: GH₵ -->
+  <g fill="#1A1308">
+    <!-- Cedi Character ₵ -->
+    <path d="M 60,34 C 47,34 38,44 38,60 C 38,76 47,86 60,86 C 70,86 77,80 81,72 L 72,68 C 69,73 65,76 60,76 C 52,76 47,69 47,60 C 47,51 52,44 60,44 C 65,44 69,47 72,52 L 81,48 C 77,40 70,34 60,34 Z"/>
+    <!-- Vertical Cross Strike Line -->
+    <rect x="57" y="26" width="6" height="68" rx="2" fill="#1A1308"/>
+  </g>
+</svg>

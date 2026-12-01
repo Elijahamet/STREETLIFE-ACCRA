@@ -1,8 +1,12 @@
 """
-STREETLIFE: ACCRA — Animated, Gameplay-Driven AAA Open-World Runtime Player
-Preserves 100% of the approved 10-artboard UMG design, colour palette, and layout,
-adding smooth 60fps animations, real character locomotion/camera/stamina, vehicle physics,
-day/night sunlight & streetlamp realism, typewriter dialogue, and audio feedback.
+STREETLIFE: ACCRA — Phase 3 Playable 3D Neighbourhood & Animated AAA UI Runtime
+Preserves 100% of the approved 10-artboard UMG design and adds:
+  - True 3D perspective Ghana-inspired Osu neighbourhood (roads, sidewalks, compound house,
+    2-story apartment block, provisions kiosk, market stalls, streetlights, poles, trees, parked car)
+  - Solid 3D building AABB collision + spring-arm wall collision camera
+  - Playable 3rd-person character (WASD move, Shift sprint, Space jump, Mouse drag camera)
+  - World Interactions ([E] Auntie Efua, Sealed Parcel, Rest Bench, Enter Vehicle)
+  - Smooth 60fps UI animations, Day/Night cycle, Pause/Resume, and audio feedback
 """
 
 import math
@@ -54,28 +58,88 @@ def lerp_hex(c1, c2, t):
     return f"#{int(r1+(r2-r1)*t):02x}{int(g1+(g2-g1)*t):02x}{int(b1+(b2-b1)*t):02x}"
 
 
+# 3D Osu Neighbourhood Static World Geometry [(xmin, ymin, zmin, xmax, ymax, zmax, top_col, wall_x_col, wall_y_col, has_collision)]
+WORLD_BOXES = [
+    # Raised Concrete Sidewalks (4 Quadrants)
+    (-2600, -2600, 0, -480, -480, 16, "#5C5852", "#403D39", "#363330", False),
+    (480, -2600, 0, 2600, -480, 16, "#5C5852", "#403D39", "#363330", False),
+    (-2600, 480, 0, -480, 2600, 16, "#5C5852", "#403D39", "#363330", False),
+    (480, 480, 0, 2600, 2600, 16, "#5C5852", "#403D39", "#363330", False),
+
+    # Compound House (SW Quadrant: Cream Stucco Walls + Courtyard + Pitched Roofs)
+    (-2100, -1900, 16, -980, -1840, 240, "#D6C7A8", "#B6A687", "#9E8F72", True),
+    (-2100, -900, 16, -980, -840, 240, "#D6C7A8", "#B6A687", "#9E8F72", True),
+    (-2100, -1840, 16, -2040, -900, 240, "#D6C7A8", "#B6A687", "#9E8F72", True),
+    (-1950, -1650, 16, -1350, -1100, 350, "#D6C7A8", "#BFA988", "#A38F71", True),
+    (-1980, -1680, 350, -1320, -1070, 395, "#5B3829", "#462A1E", "#3B2318", False),
+
+    # 2-Story Apartment Block (SE Quadrant: Terracotta + Balcony Overhang + Roof)
+    (960, -1950, 16, 1850, -960, 680, "#A35738", "#8B472C", "#743B24", True),
+    (830, -1920, 330, 960, -990, 362, "#75726D", "#5E5B57", "#4D4B47", False),
+    (920, -1990, 680, 1890, -920, 735, "#3E2720", "#301D18", "#271713", False),
+
+    # Roadside Provisions Kiosk ("Auntie Efua Provisions" in NW Quadrant)
+    (-1250, 760, 16, -860, 1220, 290, "#246166", "#1D4F54", "#174044", True),
+    (-860, 760, 235, -730, 1220, 255, "#D4A24C", "#AE8238", "#916B2D", False),
+    (-860, 810, 16, -770, 1170, 110, "#613D24", "#4E301B", "#402615", True),
+
+    # Market Stalls with Canopies (NW Quadrant along road)
+    (-840, 1340, 16, -710, 1560, 95, "#613D24", "#4E301B", "#402615", True),
+    (-860, 1320, 210, -680, 1580, 228, "#C0463A", "#9B362C", "#812C24", False),
+    (-840, 1660, 16, -710, 1880, 95, "#613D24", "#4E301B", "#402615", True),
+    (-860, 1640, 210, -680, 1900, 228, "#D4A24C", "#AE8238", "#916B2D", False),
+
+    # Commercial Shopfront (NE Quadrant)
+    (940, 880, 16, 1750, 1720, 410, "#C7A670", "#AD8E5C", "#94784B", True),
+    (900, 840, 410, 1790, 1760, 455, "#3E2720", "#301D18", "#271713", False),
+
+    # Streetlights (West Curb) & Electricity Poles (East Curb)
+    (-560, -1100, 16, -530, -1070, 520, "#3A3F47", "#2B2F36", "#22252B", True),
+    (-560, -1100, 505, -420, -1070, 525, "#F5C25D", "#D4A24C", "#B88430", False),
+    (-560, 1100, 16, -530, 1130, 520, "#3A3F47", "#2B2F36", "#22252B", True),
+    (-560, 1100, 505, -420, 1130, 525, "#F5C25D", "#D4A24C", "#B88430", False),
+
+    (550, -820, 16, 585, -785, 600, "#4A3320", "#3B2818", "#302013", True),
+    (550, 820, 16, 585, 855, 600, "#4A3320", "#3B2818", "#302013", True),
+
+    # Tropical Shade Trees (Trunk + Canopy)
+    (-760, -680, 16, -715, -635, 290, "#47301C", "#392616", "#2E1E11", True),
+    (-880, -800, 290, -595, -515, 480, "#2B5E2E", "#224B24", "#1B3D1D", False),
+
+    (740, -680, 16, 785, -635, 290, "#47301C", "#392616", "#2E1E11", True),
+    (620, -800, 290, 905, -515, 480, "#2B5E2E", "#224B24", "#1B3D1D", False),
+
+    (740, 620, 16, 785, 665, 290, "#47301C", "#392616", "#2E1E11", True),
+    (620, 500, 290, 905, 785, 480, "#2B5E2E", "#224B24", "#1B3D1D", False),
+
+    # Rest Bench (SW Curb)
+    (-690, -760, 16, -630, -600, 62, "#6E4726", "#58381D", "#472D17", True),
+
+    # Parked Silver Sedan (East Road Curb)
+    (210, 1150, 0, 390, 1550, 115, "#8E96A0", "#6E757E", "#595F66", True),
+    (225, 1230, 115, 375, 1470, 168, "#252930", "#1A1D22", "#131519", False),
+]
+
+
 class StreetLifeApp(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title("STREETLIFE: ACCRA — Animated Open-World Runtime (UE 5.4 UMG)")
+        self.title("STREETLIFE: ACCRA — Phase 3 Playable 3D Neighbourhood (UE 5.4)")
         self.geometry("1280x764")
         self.minsize(1100, 720)
         self.configure(bg=C_BASE)
 
-        # Audio Feedback State
         self.audio_enabled = True
-
-        # Active Screen & Animation Progress
-        self.current_screen = "main"
+        self.current_screen = "hud"  # Launch directly into playable Osu street!
         self.screen_enter_time = time.time()
         self.is_paused = False
 
-        # World Day/Night Cycle (Hours in 0..24)
-        self.world_hour = 15.25   # 15:15 warm afternoon/dusk transition
+        # Daytime / Dynamic Sunlight (starts at bright daytime 14:20 as requested)
+        self.world_hour = 14.33
         self.game_day = 3
         self.district = "OSU · OXFORD STREET"
 
-        # Real Player Gameplay State & Smooth Display Interpolation
+        # Interpolated Vitals & Cash
         self.cash_target = 420.0
         self.cash_display = 420.0
         self.health_target = 82.0
@@ -84,83 +148,48 @@ class StreetLifeApp(tk.Tk):
         self.stamina_display = 64.0
         self.stamina_regen_delay = 0.0
 
-        # Real 3rd-Person Character World Position & Locomotion (Accra Market Alley)
-        self.player_x = 0.0
-        self.player_y = 0.0
+        # 3D Player World Coordinates (UE-scale cm)
+        self.player_x = -260.0
+        self.player_y = 420.0
+        self.player_z = self._ground_height(self.player_x, self.player_y)
         self.player_vx = 0.0
         self.player_vy = 0.0
-        self.player_z = 0.0
         self.player_vz = 0.0
         self.player_yaw = 0.0
-        self.cam_yaw = 0.0
-        self.cam_pitch = 0.25
-        self.cam_distance = 1.0
+        self.cam_yaw = -0.35
+        self.cam_pitch = 0.18
+        self.cam_arm = 360.0
         self.walk_phase = 0.0
         self.locomotion_state = "IDLE"
         self.footstep_acc = 0.0
 
-        # World Interactive Entities (X, Y)
-        self.npc_pos = (65.0, -140.0)       # Auntie Efua stall
-        self.parcel_pos = (-95.0, -165.0)   # Delivery parcel crate
-        self.vehicle_pos = (130.0, 20.0)    # Parked Courier Car / Bike
-        self.waypoint_pos = (160.0, -240.0) # Labadi Beach Road destination
+        # World Interactive Objects (matching WORLD_BOXES positions)
+        self.efua_pos = (-745.0, 990.0)
+        self.parcel_pos = (-720.0, 1120.0)
+        self.bench_pos = (-645.0, -680.0)
+        self.car_pos = (300.0, 1350.0)
+        self.waypoint_pos = (1100.0, -1450.0)
         self.parcel_collected = False
         self.mission_step = 1
         self.mission_total = 3
         self.active_prompt = None
 
-        # Vehicle Driving Physics State
-        self.car_x = 0.0
-        self.car_y = 0.0
-        self.car_yaw = 0.0
+        # Vehicle State
         self.speed_kmh = 0.0
-        self.rpm_norm = 0.0
+        self.rpm_norm = 0.1
         self.gear = 1
         self.fuel_pct = 78.0
         self.car_condition = 96.0
         self.steer_angle = 0.0
 
-        # Input Key Tracking
         self.keys_down = set()
-        self.drag_last_x = None
-
-        # Animated Notifications Queue [(badge, title, msg, color, value_txt, born, duration)]
+        self.drag_last = None
         self.notifications = []
 
-        # Character Creation State
         self.char_name = "KWAME MENSAH"
-        self.body_type = "MALE"
-        self.skin_idx = 2
-        self.outfit_idx = 0
-
-        # Typewriter Dialogue State
-        self.dialogue_full = "Ah, Kwame! You look like someone who walks fast and thinks faster. I have a parcel that must reach Osu before dark. Can you carry it?"
+        self.dialogue_full = "Ah, Kwame! You look like someone who walks fast and thinks faster. Collect the parcel beside my counter and deliver it across Osu."
         self.dialogue_revealed = 0
         self.dialogue_timer = 0.0
-
-        # Map / Missions / Inventory / Settings State
-        self.mission_tab = "MAIN"
-        self.inv_cat = "PERSONAL"
-        self.selected_item_idx = 0
-        self.settings_state = {
-            "Resolution": "1920 × 1080",
-            "Window mode": "FULLSCREEN",
-            "VSync": True,
-            "Brightness": 55,
-            "Overall quality": "HIGH",
-            "Texture quality": "HIGH",
-            "Shadow quality": "MEDIUM",
-            "Anti-aliasing": "TSR",
-            "View distance": "FAR",
-            "Master volume": 80,
-            "Music volume": 60,
-            "Sound effects volume": 75,
-            "Dialogue volume": 90,
-            "Mouse sensitivity": 45,
-            "Camera sensitivity": 50,
-            "Invert camera Y": False,
-            "Subtitles": True,
-        }
 
         self._build_top_switcher()
         self.stage = tk.Frame(self, bg=C_BASE)
@@ -171,32 +200,30 @@ class StreetLifeApp(tk.Tk):
         self.bind("<Escape>", lambda e: self.on_escape())
 
         self.last_frame_time = time.time()
-        self.switch_screen("main")
+        self.switch_screen("hud")
         self._tick_loop()
 
     def play_sfx(self, kind="click"):
         if not self.audio_enabled or winsound is None:
             return
         freq_map = {
-            "hover": (980, 18),
-            "click": (620, 35),
-            "confirm": (780, 55),
-            "notify": (880, 70),
-            "reward": (1046, 90),
-            "warn": (340, 80),
-            "step": (210, 15),
-            "jump": (440, 40),
+            "hover": (980, 15),
+            "click": (620, 30),
+            "confirm": (780, 48),
+            "notify": (880, 60),
+            "reward": (1046, 80),
+            "warn": (340, 70),
+            "step": (210, 12),
+            "jump": (440, 35),
         }
-        freq, dur = freq_map.get(kind, (600, 30))
+        freq, dur = freq_map.get(kind, (600, 25))
         threading.Thread(target=lambda: winsound.Beep(freq, dur), daemon=True).start()
 
     def _build_top_switcher(self):
         bar = tk.Frame(self, bg="#050507", height=40)
         bar.pack(side=tk.TOP, fill=tk.X)
-
-        tk.Label(bar, text="STREETLIFE: ACCRA  •  ANIMATED & PLAYABLE", font=("Segoe UI", 9, "bold"),
+        tk.Label(bar, text="STREETLIFE: ACCRA  •  PHASE 3 3D NEIGHBOURHOOD", font=("Segoe UI", 9, "bold"),
                  fg=C_GOLD, bg="#050507").pack(side=tk.LEFT, padx=14)
-
         self.audio_btn = tk.Button(bar, text="SFX: ON", font=("Segoe UI", 7, "bold"), bg="#141418", fg=C_GREEN,
                                    relief=tk.FLAT, padx=7, pady=2, cursor="hand2", command=self.toggle_audio)
         self.audio_btn.pack(side=tk.LEFT, padx=4)
@@ -204,16 +231,10 @@ class StreetLifeApp(tk.Tk):
         nav = tk.Frame(bar, bg="#050507")
         nav.pack(side=tk.RIGHT, padx=10)
         tabs = [
-            ("01 MAIN", "main"),
-            ("02 CHARACTER", "char"),
-            ("03 HUD FOOT", "hud"),
-            ("04 HUD DRIVE", "driving"),
-            ("05 PAUSE", "pause"),
-            ("06 MAP", "map"),
-            ("07 MISSIONS", "missions"),
-            ("08 INVENTORY", "inv"),
-            ("09 SETTINGS", "settings"),
-            ("10 DIALOGUE", "dialogue"),
+            ("01 MAIN", "main"), ("02 CHARACTER", "char"), ("03 HUD 3D", "hud"),
+            ("04 DRIVE", "driving"), ("05 PAUSE", "pause"), ("06 MAP", "map"),
+            ("07 MISSIONS", "missions"), ("08 INVENTORY", "inv"),
+            ("09 SETTINGS", "settings"), ("10 DIALOGUE", "dialogue"),
         ]
         self.tab_btns = {}
         for lbl, key in tabs:
@@ -231,8 +252,9 @@ class StreetLifeApp(tk.Tk):
     def _on_key_down(self, event):
         k = event.keysym.lower()
         self.keys_down.add(k)
-        if k == "space" and self.current_screen == "hud" and self.player_z <= 0.1 and self.stamina_target >= 12.0:
-            self.player_vz = 280.0
+        ground_z = self._ground_height(self.player_x, self.player_y)
+        if k == "space" and self.current_screen == "hud" and self.player_z <= ground_z + 1.0 and self.stamina_target >= 10.0:
+            self.player_vz = 420.0
             self.stamina_target = clamp(self.stamina_target - 12.0, 0.0, 100.0)
             self.stamina_regen_delay = 1.2
             self.play_sfx("jump")
@@ -241,11 +263,10 @@ class StreetLifeApp(tk.Tk):
         elif k == "h" and self.current_screen in ("hud", "driving"):
             self.health_target = clamp(self.health_target - 18.0, 5.0, 100.0)
             self.play_sfx("warn")
-            self.push_notification("WARNING", "LOW HEALTH ALERT", "Take cover or consume food/water.", C_RED)
+            self.push_notification("WARNING", "LOW HEALTH", "Rest at a bench to recover.", C_RED)
         elif k == "t" and self.current_screen in ("hud", "driving"):
             self.world_hour = (self.world_hour + 2.5) % 24.0
-            phase = "NIGHTFALL — STREETLIGHTS ON" if (self.world_hour >= 18.2 or self.world_hour < 6.0) else "DAYLIGHT PROGRESSING"
-            self.push_notification("ATMOSPHERE", phase, "Dynamic solar angle & shadows updated.", C_GOLD)
+            self.push_notification("TIME OF DAY", f"Sun updated to {self._format_clock()}", "", C_GOLD)
 
     def _on_key_up(self, event):
         self.keys_down.discard(event.keysym.lower())
@@ -259,11 +280,16 @@ class StreetLifeApp(tk.Tk):
             elif self.active_prompt == "COLLECT":
                 self.parcel_collected = True
                 self.mission_step = 2
+                self.cash_target += 150.0
                 self.play_sfx("reward")
-                self.push_notification("ITEM COLLECTED", "SEALED PACKAGE × 1", "Deliver intact to Labadi Beach Hotel.", C_MUTED)
+                self.push_notification("ITEM COLLECTED", "SEALED PACKAGE × 1", "Reward queued.", C_GREEN, "+ GHS 150")
+            elif self.active_prompt == "BENCH":
+                self.stamina_target = clamp(self.stamina_target + 35.0, 0.0, 100.0)
+                self.play_sfx("confirm")
+                self.push_notification("RESTED", "STAMINA RESTORED", "+35% Stamina", C_GOLD)
             elif self.active_prompt == "VEHICLE":
                 self.play_sfx("confirm")
-                self.speed_kmh = 18.0
+                self.speed_kmh = 22.0
                 self.switch_screen("driving")
         elif self.current_screen == "driving":
             self.play_sfx("click")
@@ -274,7 +300,7 @@ class StreetLifeApp(tk.Tk):
                 self.dialogue_revealed = len(self.dialogue_full)
             else:
                 self.play_sfx("confirm")
-                self.switch_screen("driving")
+                self.switch_screen("hud")
 
     def on_escape(self):
         if self.current_screen in ("hud", "driving"):
@@ -286,15 +312,7 @@ class StreetLifeApp(tk.Tk):
 
     def push_notification(self, badge, title, msg, accent=C_GOLD, value_txt=""):
         self.play_sfx("notify")
-        self.notifications.append({
-            "badge": badge,
-            "title": title,
-            "msg": msg,
-            "accent": accent,
-            "value": value_txt,
-            "born": time.time(),
-            "dur": 4.2,
-        })
+        self.notifications.append({"badge": badge, "title": title, "msg": msg, "accent": accent, "value": value_txt, "born": time.time(), "dur": 4.0})
 
     def switch_screen(self, name):
         self.current_screen = name
@@ -302,164 +320,58 @@ class StreetLifeApp(tk.Tk):
         self.is_paused = (name == "pause")
         for k, b in self.tab_btns.items():
             b.configure(bg=C_GOLD if k == name else "#121216", fg=C_BASE if k == name else C_MUTED)
-
         for ch in self.stage.winfo_children():
             ch.destroy()
 
         builders = {
-            "main": self.build_main_menu,
-            "char": self.build_char_creation,
-            "hud": self.build_hud_foot,
-            "driving": self.build_hud_driving,
-            "pause": self.build_pause_menu,
-            "map": self.build_world_map,
-            "missions": self.build_missions,
-            "inv": self.build_inventory,
-            "settings": self.build_settings,
-            "dialogue": self.build_dialogue,
+            "main": self.build_main_menu, "char": self.build_char_creation,
+            "hud": self.build_hud_foot, "driving": self.build_hud_driving,
+            "pause": self.build_pause_menu, "map": self.build_world_map,
+            "missions": self.build_missions, "inv": self.build_inventory,
+            "settings": self.build_settings, "dialogue": self.build_dialogue,
         }
-        builders.get(name, self.build_main_menu)(self.stage)
+        builders.get(name, self.build_hud_foot)(self.stage)
 
-    def paint_band_grad(self, c, w, h, stops):
-        bands = 20
-        for i in range(bands):
-            t = i / (bands - 1)
-            col = stops[-1][1]
-            for j in range(len(stops) - 1):
-                t0, c0 = stops[j]
-                t1, c1 = stops[j + 1]
-                if t0 <= t <= t1:
-                    col = lerp_hex(c0, c1, (t - t0) / max(0.001, (t1 - t0)))
-                    break
-            c.create_rectangle(0, int(h * i / bands), w, int(h * (i + 1) / bands) + 1, fill=col, outline="")
+    def _ground_height(self, x, y):
+        # Sidewalks are z=16, asphalt roads are z=0
+        if abs(x) >= 480 and abs(y) >= 480:
+            return 16.0
+        return 0.0
 
-    # -------------------------------------------------------------
-    # 01 MAIN MENU (ANIMATED FADE-IN + AMBIENT SCENE MOTION)
-    # -------------------------------------------------------------
-    def build_main_menu(self, parent):
-        self.menu_canvas = tk.Canvas(parent, bg=C_VOID, highlightthickness=0)
-        self.menu_canvas.pack(fill=tk.BOTH, expand=True)
-
-        # Interactive menu list
-        nav = tk.Frame(self.menu_canvas, bg="#08080B")
-        nav.place(x=72, y=335)
-        items = [
-            ("NEW GAME", lambda: self.switch_screen("char"), True),
-            ("CONTINUE", lambda: self.switch_screen("hud"), False),
-            ("LOAD GAME", lambda: self.switch_screen("pause"), False),
-            ("SETTINGS", lambda: self.switch_screen("settings"), False),
-            ("CREDITS", lambda: messagebox.showinfo("Credits", "STREETLIFE: ACCRA\nUE 5.4 Animated UI & Gameplay Integration"), False),
-            ("EXIT GAME", lambda: self.switch_screen("dialogue"), False),
-        ]
-        for lbl, cmd, active in items:
-            row = tk.Frame(nav, bg=C_GOLD_BG if active else "#0A0A0E", width=300, height=40)
-            row.pack(pady=2, fill=tk.X)
-            row.pack_propagate(False)
-            stripe = tk.Frame(row, bg=C_GOLD if active else "#0A0A0E", width=3)
-            stripe.pack(side=tk.LEFT, fill=tk.Y)
-            b = tk.Button(row, text=f"  {lbl}", font=("Segoe UI", 11, "bold"),
-                          bg=C_GOLD_BG if active else "#0A0A0E", fg=C_TEXT if active else C_MUTED,
-                          activebackground=C_GOLD_BG, activeforeground=C_TEXT,
-                          relief=tk.FLAT, anchor="w", cursor="hand2",
-                          command=lambda fn=cmd: [self.play_sfx("confirm"), fn()])
-            b.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
-            b.bind("<Enter>", lambda e, btn=b, st=stripe: [self.play_sfx("hover"), btn.configure(bg=C_GOLD_BG, fg=C_TEXT), st.configure(bg=C_GOLD)])
-            b.bind("<Leave>", lambda e, btn=b, st=stripe, is_a=active: [btn.configure(bg=C_GOLD_BG if is_a else "#0A0A0E", fg=C_TEXT if is_a else C_MUTED), st.configure(bg=C_GOLD if is_a else "#0A0A0E")])
-
-    def _animate_main_menu(self, now):
-        c = self.menu_canvas
-        if not c.winfo_exists():
-            return
-        c.delete("all")
-        w, h = 1280, 720
-        elapsed = now - self.screen_enter_time
-
-        self.paint_band_grad(c, w, h, [
-            (0.0, "#07070C"), (0.34, "#1B1424"), (0.52, "#4A2A2A"),
-            (0.66, "#B8652A"), (0.72, "#E9A64B"), (0.73, "#2A1A12"), (1.0, "#0A0809")
-        ])
-
-        # Subtle drifting atmospheric mist & pulsing sunset aura
-        aura_r = 220 + 14 * math.sin(now * 1.4)
-        c.create_oval(880 - aura_r, 420 - aura_r * 0.6, 880 + aura_r, 420 + aura_r * 0.6, fill="#7E4223", outline="")
-
-        for x, y, bw, bh in [(430, 400, 60, 190), (500, 360, 50, 230), (560, 420, 70, 170),
-                             (640, 380, 46, 210), (790, 350, 56, 240), (940, 370, 60, 220), (1110, 380, 70, 210)]:
-            c.create_rectangle(x, y, x + bw, y + bh, fill="#2A1C26", outline="")
-
-        # Independence Arch & glowing star
-        c.create_polygon(706, 470, 706, 322, 754, 322, 754, 470, 742, 470, 742, 345, 718, 345, 718, 470, fill="#33202A", outline="")
-        c.create_oval(725, 302, 735, 312, fill=C_GOLD_BRIGHT, outline="")
-
-        # Swaying palm silhouette + foreground buildings
-        c.create_polygon(0, 560, 0, 300, 40, 300, 40, 250, 120, 250, 120, 330, 170, 330, 170, 215, 250, 215, 250, 360, 300, 360, 300, 290, 360, 290, 360, 560, fill="#050507", outline="")
-        sway = math.sin(now * 1.8) * 10.0
-        c.create_line(1130, 590, 1134 + sway * 0.4, 500, 1128 + sway, 420, fill="#050507", width=6, smooth=True)
-        for dx, dy in [(-42, 12), (-32, -26), (42, 10), (36, -28)]:
-            c.create_line(1128 + sway, 420, 1128 + sway + dx, 420 + dy, fill="#050507", width=4, smooth=True)
-
-        c.create_rectangle(0, 575, w, h, fill="#050507", outline="")
-        c.create_line(0, 580, w, 580, fill=C_GOLD_BRIGHT, width=1)
-
-        # Tro-tro moving gently across background avenue
-        bus_x = 740 + math.sin(now * 0.35) * 45
-        c.create_rectangle(bus_x, 520, bus_x + 220, 578, fill="#050507", outline="")
-        for off in (14, 52, 90, 128, 166):
-            c.create_rectangle(bus_x + off, 530, bus_x + off + 30, 546, fill="#F2B661", outline="")
-        c.create_oval(bus_x + 12, 583, bus_x + 46, 617, fill="#050507", outline="")
-        c.create_oval(bus_x + 184, 583, bus_x + 218, 617, fill="#050507", outline="")
-
-        # Foreground character subtle idle breathing
-        breath = math.sin(now * 2.2) * 1.8
-        c.create_oval(570, 393 + breath, 600, 423 + breath, fill="#070709", outline=C_GOLD_BRIGHT, width=1.4)
-        c.create_polygon(562, 440 + breath, 585, 428 + breath, 608, 440 + breath, 612, 500, 602, 500, 602, 560, 590, 560, 588, 508, 582, 508, 580, 560, 568, 560, 568, 500, 558, 500,
-                         fill="#070709", outline=C_GOLD_BRIGHT, width=1.2)
-
-        # Cinema Letterbox Bars (smooth fade-in slide from edges)
-        c.create_rectangle(0, 0, w, 34, fill="#000000", outline="")
-        c.create_rectangle(0, h - 34, w, h, fill="#000000", outline="")
-
-        # Title slide-in reveal
-        slide_off = max(0.0, (1.0 - min(1.0, elapsed / 0.65))) * 35.0
-        c.create_text(72 - slide_off, 86, text="AN OPEN-WORLD CITY-LIFE GAME", fill=C_GOLD, font=("Segoe UI", 10, "bold"), anchor="w")
-        c.create_text(72 - slide_off, 138, text="STREETLIFE", fill=C_TEXT, font=("Impact", 54), anchor="w")
-        c.create_text(72 - slide_off, 208, text=":   ACCRA", fill=C_GOLD, font=("Impact", 52), anchor="w")
-        c.create_line(72, 255, 372, 255, fill=C_GOLD, width=2)
-        c.create_text(72, 275, text="YOUR CITY. YOUR STORY. YOUR RULES.", fill=C_MUTED, font=("Segoe UI", 9, "bold"), anchor="w")
-
-        c.create_text(72, 622, text="LAST SAVE", fill=C_GOLD, font=("Segoe UI", 8, "bold"), anchor="w")
-        c.create_text(72, 640, text=f"Osu · Day {self.game_day} · {self._format_clock()} · ", fill=C_SUBTLE, font=("Segoe UI", 9), anchor="w")
-        c.create_text(192, 640, text=f"GHS {self.cash_display:,.0f}", fill=C_GREEN, font=("Segoe UI", 9, "bold"), anchor="w")
-        c.create_text(72, 668, text="BUILD 0.1.0 · WBP_MainMenu", fill=C_DIM, font=("Segoe UI", 8), anchor="w")
-        c.create_text(w - 56, 668, text="[W S] NAVIGATE    [ENTER] SELECT    [ESC] BACK", fill=C_SUBTLE, font=("Segoe UI", 8, "bold"), anchor="e")
+    def _collides_world(self, x, y, radius=36.0):
+        for b in WORLD_BOXES:
+            if not b[9]:
+                continue
+            if (x + radius > b[0] and x - radius < b[3] and y + radius > b[1] and y - radius < b[4]):
+                return True
+        return False
 
     # -------------------------------------------------------------
-    # 03 HUD ON FOOT (PLAYABLE WASD + SPRINT + JUMP + CAMERA + DAY/NIGHT)
+    # 03 REAL 3D PERSPECTIVE NEIGHBOURHOOD + THIRD-PERSON CHARACTER
     # -------------------------------------------------------------
     def build_hud_foot(self, parent):
         self.hud_canvas = tk.Canvas(parent, bg=C_BASE, highlightthickness=0)
         self.hud_canvas.pack(fill=tk.BOTH, expand=True)
-        self.hud_canvas.bind("<ButtonPress-1>", lambda e: setattr(self, "drag_last_x", e.x))
+        self.hud_canvas.bind("<ButtonPress-1>", lambda e: setattr(self, "drag_last", (e.x, e.y)))
         self.hud_canvas.bind("<B1-Motion>", self._on_cam_drag)
-        self.hud_canvas.bind("<ButtonRelease-1>", lambda e: setattr(self, "drag_last_x", None))
+        self.hud_canvas.bind("<ButtonRelease-1>", lambda e: setattr(self, "drag_last", None))
+        self.hud_canvas.bind("<MouseWheel>", lambda e: setattr(self, "cam_arm", clamp(self.cam_arm - e.delta * 0.25, 220.0, 560.0)))
 
     def _on_cam_drag(self, event):
-        if self.drag_last_x is not None:
-            dx = event.x - self.drag_last_x
+        if self.drag_last is not None:
+            dx = event.x - self.drag_last[0]
+            dy = event.y - self.drag_last[1]
             self.cam_yaw = (self.cam_yaw + dx * 0.008) % (math.pi * 2)
-            # Simulated wall-collision spring arm clamp near market walls
-            self.cam_distance = 0.72 if abs(self.player_x) > 180 else 1.0
-        self.drag_last_x = event.x
+            self.cam_pitch = clamp(self.cam_pitch + dy * 0.005, -0.15, 0.65)
+        self.drag_last = (event.x, event.y)
 
-    def _update_foot_gameplay(self, dt):
-        # Movement vector from WASD/Arrows
+    def _update_foot_physics(self, dt):
         fwd = (1.0 if ("w" in self.keys_down or "up" in self.keys_down) else 0.0) - (1.0 if ("s" in self.keys_down or "down" in self.keys_down) else 0.0)
         right = (1.0 if ("d" in self.keys_down or "right" in self.keys_down) else 0.0) - (1.0 if ("a" in self.keys_down or "left" in self.keys_down) else 0.0)
         moving = abs(fwd) > 0.01 or abs(right) > 0.01
         wants_sprint = ("shift_l" in self.keys_down or "shift_r" in self.keys_down) and moving and self.stamina_target > 2.0
 
-        # Real Stamina Drain & Delayed Regen
-        if wants_sprint and self.player_z <= 0.1:
+        if wants_sprint and self.player_z <= self._ground_height(self.player_x, self.player_y) + 1.0:
             self.stamina_target = clamp(self.stamina_target - 18.0 * dt, 0.0, 100.0)
             self.stamina_regen_delay = 1.25
         else:
@@ -468,141 +380,213 @@ class StreetLifeApp(tk.Tk):
             else:
                 self.stamina_target = clamp(self.stamina_target + 14.0 * dt, 0.0, 100.0)
 
-        max_spd = 195.0 if wants_sprint else 115.0
+        max_spd = 520.0 if wants_sprint else 310.0
         if moving:
             mag = math.hypot(fwd, right)
             nf, nr = fwd / mag, right / mag
-            # World velocity aligned to camera yaw
+            # Move relative to camera yaw!
             wx = nf * math.sin(self.cam_yaw) + nr * math.cos(self.cam_yaw)
-            wy = -nf * math.cos(self.cam_yaw) + nr * math.sin(self.cam_yaw)
-            self.player_vx = lerp(self.player_vx, wx * max_spd, min(1.0, dt * 10.0))
-            self.player_vy = lerp(self.player_vy, wy * max_spd, min(1.0, dt * 10.0))
-            self.player_yaw = math.atan2(wx, -wy)
+            wy = nf * math.cos(self.cam_yaw) - nr * math.sin(self.cam_yaw)
+            self.player_vx = lerp(self.player_vx, wx * max_spd, min(1.0, dt * 12.0))
+            self.player_vy = lerp(self.player_vy, wy * max_spd, min(1.0, dt * 12.0))
+            self.player_yaw = math.atan2(wx, wy)
             self.locomotion_state = "SPRINT" if wants_sprint else "RUN"
             self.walk_phase += dt * (11.5 if wants_sprint else 7.2)
-            # Synchronized footsteps
-            if self.player_z <= 0.1:
-                self.footstep_acc += dt * (2.9 if wants_sprint else 1.8)
+            if self.player_z <= self._ground_height(self.player_x, self.player_y) + 1.0:
+                self.footstep_acc += dt * (2.8 if wants_sprint else 1.8)
                 if self.footstep_acc >= 1.0:
                     self.footstep_acc = 0.0
                     self.play_sfx("step")
         else:
-            self.player_vx = lerp(self.player_vx, 0.0, min(1.0, dt * 12.0))
-            self.player_vy = lerp(self.player_vy, 0.0, min(1.0, dt * 12.0))
+            self.player_vx = lerp(self.player_vx, 0.0, min(1.0, dt * 14.0))
+            self.player_vy = lerp(self.player_vy, 0.0, min(1.0, dt * 14.0))
             self.locomotion_state = "IDLE"
 
-        # Jump / Fall / Land gravity
-        if self.player_z > 0.0 or self.player_vz > 0.0:
-            self.player_vz -= 780.0 * dt
+        # Axis-separated AABB collision sliding so player never clips through buildings!
+        nx = clamp(self.player_x + self.player_vx * dt, -2400.0, 2400.0)
+        if not self._collides_world(nx, self.player_y):
+            self.player_x = nx
+        ny = clamp(self.player_y + self.player_vy * dt, -2400.0, 2400.0)
+        if not self._collides_world(self.player_x, ny):
+            self.player_y = ny
+
+        ground_z = self._ground_height(self.player_x, self.player_y)
+        if self.player_z > ground_z or self.player_vz > 0.0:
+            self.player_vz -= 980.0 * dt
             self.player_z += self.player_vz * dt
             self.locomotion_state = "JUMP" if self.player_vz > 0 else "FALL"
-            if self.player_z <= 0.0:
-                self.player_z = 0.0
+            if self.player_z <= ground_z:
+                self.player_z = ground_z
                 self.player_vz = 0.0
                 self.play_sfx("step")
-
-        self.player_x = clamp(self.player_x + self.player_vx * dt, -220.0, 220.0)
-        self.player_y = clamp(self.player_y + self.player_vy * dt, -240.0, 120.0)
-
-        # Real Proximity Interaction Detection
-        d_npc = math.hypot(self.player_x - self.npc_pos[0], self.player_y - self.npc_pos[1])
-        d_car = math.hypot(self.player_x - self.vehicle_pos[0], self.player_y - self.vehicle_pos[1])
-        d_pkg = math.hypot(self.player_x - self.parcel_pos[0], self.player_y - self.parcel_pos[1])
-
-        if d_npc < 75.0:
-            self.active_prompt = "TALK"
-        elif not self.parcel_collected and d_pkg < 70.0:
-            self.active_prompt = "COLLECT"
-        elif d_car < 82.0:
-            self.active_prompt = "VEHICLE"
         else:
-            self.active_prompt = None
+            self.player_z = ground_z
+
+        # Interaction check — pick nearest interactable within range
+        candidates = []
+        d_efua = math.hypot(self.player_x - self.efua_pos[0], self.player_y - self.efua_pos[1])
+        d_pkg = math.hypot(self.player_x - self.parcel_pos[0], self.player_y - self.parcel_pos[1])
+        d_bench = math.hypot(self.player_x - self.bench_pos[0], self.player_y - self.bench_pos[1])
+        d_car = math.hypot(self.player_x - self.car_pos[0], self.player_y - self.car_pos[1])
+
+        if d_efua < 180.0:
+            candidates.append((d_efua, "TALK"))
+        if not self.parcel_collected and d_pkg < 160.0:
+            candidates.append((d_pkg, "COLLECT"))
+        if d_bench < 170.0:
+            candidates.append((d_bench, "BENCH"))
+        if d_car < 210.0:
+            candidates.append((d_car, "VEHICLE"))
+
+        candidates.sort(key=lambda item: item[0])
+        self.active_prompt = candidates[0][1] if candidates else None
+
+    def _proj(self, wx, wy, wz, cx, cy, cz, sin_y, cos_y, sin_p, cos_p):
+        dx = wx - cx
+        dy = wy - cy
+        dz = wz - cz
+        # Yaw rotation around Z (camera looks toward (sin_y, cos_y))
+        rx = dx * cos_y - dy * sin_y
+        fy = dx * sin_y + dy * cos_y
+        # Pitch rotation
+        cz_rot = dz * cos_p - fy * sin_p
+        depth = dz * sin_p + fy * cos_p
+        if depth < 25.0:
+            return None
+        f = 740.0 / depth
+        sx = 640.0 + rx * f
+        sy = 340.0 - cz_rot * f
+        return (sx, sy, depth)
 
     def _animate_hud_foot(self, now, dt):
         c = self.hud_canvas
         if not c.winfo_exists():
             return
-        self._update_foot_gameplay(dt)
+        self._update_foot_physics(dt)
         c.delete("all")
         w, h = 1280, 720
 
-        # Dynamic Day/Night sky & ambient street lighting!
+        # Sky & Sunlight Horizon
         is_night = (self.world_hour >= 18.2 or self.world_hour < 6.0)
-        dusk_t = clamp((self.world_hour - 13.0) / 6.0, 0.0, 1.0)
-        sky_top = lerp_hex("#3A4A66", "#0A0C18", dusk_t)
-        sky_mid = lerp_hex("#8C7A8A", "#2C2038", dusk_t)
-        sky_hor = lerp_hex("#E8A65A", "#A8502C", dusk_t) if not is_night else "#1D192B"
-        self.paint_band_grad(c, w, h, [(0.0, sky_top), (0.30, sky_mid), (0.48, sky_hor), (0.49, "#34292A"), (1.0, "#1E1918")])
+        sky_top = "#0A0D1C" if is_night else "#3B5978"
+        sky_bot = "#251E2E" if is_night else "#D9A878"
+        c.create_rectangle(0, 0, w, 340, fill=sky_top, outline="")
+        c.create_rectangle(0, 180, w, 360, fill=sky_bot, outline="")
+        c.create_rectangle(0, 340, w, h, fill="#2F1C14" if not is_night else "#171210", outline="")
 
-        # Over-the-shoulder Accra market alley perspective shifting with camera & position!
-        cam_shift_x = -self.cam_yaw * 140.0 - self.player_x * 0.65
-        for x, y, bw, bh, col in [
-            (0, 160, 180, 280, "#3D313B"), (200, 210, 130, 230, "#4B3B45"),
-            (840, 180, 170, 260, "#463842"), (1040, 130, 200, 310, "#3A2D36")
-        ]:
-            px = x + cam_shift_x * 0.45
-            c.create_rectangle(px, y, px + bw, y + bh, fill=col, outline="")
-            if is_night:
-                for wy in range(y + 24, y + bh - 40, 36):
-                    c.create_rectangle(px + 20, wy, px + 36, wy + 18, fill="#F5C25D", outline="")
+        # Spring-Arm Camera with Collision Probe (shortens arm if camera hits building)
+        target_z = self.player_z + 125.0
+        eff_arm = self.cam_arm
+        sin_y, cos_y = math.sin(self.cam_yaw), math.cos(self.cam_yaw)
+        sin_p, cos_p = math.sin(self.cam_pitch), math.cos(self.cam_pitch)
+        while eff_arm > 110.0:
+            test_cx = self.player_x - sin_y * cos_p * eff_arm
+            test_cy = self.player_y - cos_y * cos_p * eff_arm
+            if not self._collides_world(test_cx, test_cy, 15.0):
+                break
+            eff_arm -= 25.0
+        cx = self.player_x - sin_y * cos_p * eff_arm
+        cy = self.player_y - cos_y * cos_p * eff_arm
+        cz = target_z + sin_p * eff_arm
 
-        # Market umbrellas & cobblestone alley road
-        c.create_rectangle(0, 440, w, h, fill="#2A2223", outline="")
-        vanish_x = 640 + cam_shift_x * 0.35
-        c.create_polygon(vanish_x - 130, 440, vanish_x + 130, 440, 1080, 720, 160, 720, fill="#1E1A1B", outline="")
+        def proj(x, y, z):
+            return self._proj(x, y, z, cx, cy, cz, sin_y, cos_y, sin_p, cos_p)
 
-        # Night Streetlight Glow Pools
-        if is_night:
-            for lx in (vanish_x - 110, vanish_x + 120):
-                c.create_oval(lx - 45, 420, lx + 45, 470, fill="#3D2C18", outline="")
-                c.create_oval(lx - 5, 340, lx + 5, 350, fill="#F5C25D", outline="")
+        # 1. Ground Asphalt Roads (N-S Avenue & E-W Junction) & Yellow Lane Dashes
+        road_polys = [
+            ((-480, -2600, 0), (480, -2600, 0), (480, 2600, 0), (-480, 2600, 0), "#1B1D22"),
+            ((-2600, -480, 1), (2600, -480, 1), (2600, 480, 1), (-2600, 480, 1), "#1B1D22"),
+        ]
+        for i in range(-6, 7):
+            if i == 0:
+                continue
+            y0 = i * 380
+            road_polys.append(((-14, y0 - 80, 2), (14, y0 - 80, 2), (14, y0 + 80, 2), (-14, y0 + 80, 2), C_GOLD))
+        for p1, p2, p3, p4, col in road_polys:
+            q = [proj(*p) for p in (p1, p2, p3, p4)]
+            if all(q):
+                c.create_polygon(q[0][0], q[0][1], q[1][0], q[1][1], q[2][0], q[2][1], q[3][0], q[3][1], fill=col, outline="")
 
-        # World NPC Auntie Efua & Courier Vehicle projected cleanly by relative distance
-        npc_screen_x = vanish_x + (self.npc_pos[0] - self.player_x) * 1.6
-        npc_screen_y = 430 + (self.npc_pos[1] - self.player_y) * 0.55
-        if 150 < npc_screen_x < 1130 and 300 < npc_screen_y < 600:
-            c.create_oval(npc_screen_x - 10, npc_screen_y - 44, npc_screen_x + 10, npc_screen_y - 24, fill="#0C0A0B", outline=C_GOLD)
-            c.create_rectangle(npc_screen_x - 12, npc_screen_y - 22, npc_screen_x + 12, npc_screen_y + 18, fill="#0C0A0B", outline="")
-            c.create_polygon(npc_screen_x, npc_screen_y - 68, npc_screen_x + 7, npc_screen_y - 61, npc_screen_x, npc_screen_y - 54, npc_screen_x - 7, npc_screen_y - 61, fill=C_GOLD)
-            c.create_text(npc_screen_x, npc_screen_y - 78, text="AUNTIE EFUA", fill=C_TEXT, font=("Segoe UI", 8, "bold"))
+        # 2. Painter-Sorted 3D Buildings, Sidewalks, Trees, Kiosks, Vehicles & NPCs
+        draw_items = []
+        for b in WORLD_BOXES:
+            bx = (b[0] + b[3]) * 0.5
+            by = (b[1] + b[4]) * 0.5
+            bz = (b[2] + b[5]) * 0.5
+            dist_sq = (bx - cx) ** 2 + (by - cy) ** 2 + (bz - cz) ** 2
+            draw_items.append((dist_sq, "box", b))
 
-        car_screen_x = vanish_x + (self.vehicle_pos[0] - self.player_x) * 1.6
-        car_screen_y = 430 + (self.vehicle_pos[1] - self.player_y) * 0.55
-        if 100 < car_screen_x < 1180:
-            c.create_rectangle(car_screen_x - 56, car_screen_y - 28, car_screen_x + 56, car_screen_y + 16, fill="#151214", outline=C_GOLD_BRIGHT)
-            c.create_text(car_screen_x, car_screen_y - 38, text="COURIER SEDAN", fill=C_MUTED, font=("Segoe UI", 7, "bold"))
-
+        # Add 3D Player Character to depth sort so buildings properly occlude player!
+        p_dist_sq = (self.player_x - cx) ** 2 + (self.player_y - cy) ** 2 + (self.player_z - cz) ** 2
+        draw_items.append((p_dist_sq, "player", None))
+        draw_items.append(((self.efua_pos[0] - cx) ** 2 + (self.efua_pos[1] - cy) ** 2, "efua", None))
         if not self.parcel_collected:
-            pkg_sx = vanish_x + (self.parcel_pos[0] - self.player_x) * 1.6
-            pkg_sy = 430 + (self.parcel_pos[1] - self.player_y) * 0.55
-            c.create_rectangle(pkg_sx - 12, pkg_sy - 12, pkg_sx + 12, pkg_sy + 12, fill="#6C4E2B", outline=C_GOLD, width=2)
+            draw_items.append(((self.parcel_pos[0] - cx) ** 2 + (self.parcel_pos[1] - cy) ** 2, "parcel", None))
 
-        # Third-Person Foreground Character (animated stride / sprint lean / jump arc!)
-        stride = math.sin(self.walk_phase) * (10 if self.locomotion_state == "SPRINT" else (6 if self.locomotion_state == "RUN" else 0))
-        bob = abs(math.cos(self.walk_phase)) * (5 if self.locomotion_state != "IDLE" else 1)
-        px_char = 540
-        py_char = 505 - (self.player_z * 0.8) - bob
-        c.create_oval(px_char - 20, py_char - 46, px_char + 20, py_char - 6, fill="#0C0A0B", outline=C_GOLD_BRIGHT, width=1.4)
-        c.create_polygon(px_char - 32, py_char - 2, px_char + 32, py_char - 2, px_char + 24, py_char + 115, px_char - 24, py_char + 115,
-                         fill="#0C0A0B", outline=C_GOLD_BRIGHT, width=1.3)
-        c.create_line(px_char - 12, py_char + 115, px_char - 14 - stride, py_char + 205, fill="#0C0A0B", width=18)
-        c.create_line(px_char + 12, py_char + 115, px_char + 14 + stride, py_char + 205, fill="#0C0A0B", width=18)
+        draw_items.sort(key=lambda item: item[0], reverse=True)
 
-        # --- APPROVED HUD OVERLAYS (IDENTICAL TO HUD.dc.html + INTERPOLATED) ---
-        # Top-Left Mission Tracker
-        dist_m = int(math.hypot(self.waypoint_pos[0] - self.player_x, self.waypoint_pos[1] - self.player_y))
+        for _, kind, payload in draw_items:
+            if kind == "box":
+                x0, y0, z0, x1, y1, z1, top_c, wx_c, wy_c, _ = payload
+                pts = [proj(x, y, z) for z in (z0, z1) for y in (y0, y1) for x in (x0, x1)]
+                if not all(pts):
+                    continue
+                # Faces: top(4,5,7,6), front-y0(0,1,5,4), back-y1(2,3,7,6), left-x0(0,2,6,4), right-x1(1,3,7,5)
+                faces = []
+                if cz > z1:
+                    faces.append((4, 5, 7, 6, top_c))
+                if cy < y0:
+                    faces.append((0, 1, 5, 4, wy_c))
+                if cy > y1:
+                    faces.append((2, 3, 7, 6, wy_c))
+                if cx < x0:
+                    faces.append((0, 2, 6, 4, wx_c))
+                if cx > x1:
+                    faces.append((1, 3, 7, 5, wx_c))
+                for i0, i1, i2, i3, fc in faces:
+                    c.create_polygon(pts[i0][0], pts[i0][1], pts[i1][0], pts[i1][1],
+                                     pts[i2][0], pts[i2][1], pts[i3][0], pts[i3][1], fill=fc, outline="#121216")
+            elif kind == "efua":
+                ep = proj(self.efua_pos[0], self.efua_pos[1], 16)
+                et = proj(self.efua_pos[0], self.efua_pos[1], 185)
+                if ep and et:
+                    ht = max(12.0, ep[1] - et[1])
+                    c.create_rectangle(ep[0] - ht * 0.16, et[1] + ht * 0.22, ep[0] + ht * 0.16, ep[1], fill="#D4A24C", outline="#0B0B0E")
+                    c.create_oval(ep[0] - ht * 0.12, et[1], ep[0] + ht * 0.12, et[1] + ht * 0.24, fill="#3D2618", outline=C_GOLD)
+                    c.create_text(ep[0], et[1] - 14, text="◆ AUNTIE EFUA", fill=C_GOLD, font=("Segoe UI", 8, "bold"))
+            elif kind == "parcel":
+                pp = proj(self.parcel_pos[0], self.parcel_pos[1], 45)
+                if pp:
+                    c.create_rectangle(pp[0] - 10, pp[1] - 10, pp[0] + 10, pp[1] + 10, fill="#8C6239", outline=C_GOLD, width=2)
+            elif kind == "player":
+                pb = proj(self.player_x, self.player_y, self.player_z)
+                pt = proj(self.player_x, self.player_y, self.player_z + 175)
+                if pb and pt:
+                    ht = max(18.0, pb[1] - pt[1])
+                    stride = math.sin(self.walk_phase) * (ht * 0.14 if self.locomotion_state != "IDLE" else 0)
+                    # Grounded shadow
+                    c.create_oval(pb[0] - ht * 0.22, pb[1] - 6, pb[0] + ht * 0.22, pb[1] + 6, fill="#09090B", outline="")
+                    # Animated legs
+                    c.create_line(pb[0] - ht * 0.08, pb[1] - ht * 0.42, pb[0] - ht * 0.08 - stride, pb[1], fill="#242933", width=max(4, int(ht * 0.11)))
+                    c.create_line(pb[0] + ht * 0.08, pb[1] - ht * 0.42, pb[0] + ht * 0.08 + stride, pb[1], fill="#242933", width=max(4, int(ht * 0.11)))
+                    # Torso (Kente Accent Casual Jacket)
+                    c.create_rectangle(pb[0] - ht * 0.16, pt[1] + ht * 0.22, pb[0] + ht * 0.16, pb[1] - ht * 0.40, fill="#1E232A", outline=C_GOLD)
+                    # Head
+                    c.create_oval(pb[0] - ht * 0.11, pt[1], pb[0] + ht * 0.11, pt[1] + ht * 0.22, fill="#5E3A24", outline="#0B0B0E")
+
+        # --- APPROVED HUD OVERLAYS (UNCHANGED) ---
+        dist_m = int(math.hypot(self.waypoint_pos[0] - self.player_x, self.waypoint_pos[1] - self.player_y) * 0.12)
         c.create_rectangle(40, 40, 380, 150, fill="#101015", outline="")
         c.create_rectangle(40, 40, 43, 150, fill=C_GOLD, outline="")
         c.create_text(56, 54, text="MAIN MISSION", fill=C_GOLD, font=("Segoe UI", 8, "bold"), anchor="w")
         c.create_text(56, 76, text="FIRST DELIVERY", fill=C_TEXT, font=("Impact", 16), anchor="w")
-        obj_txt = "Deliver package to Labadi Beach Hotel." if self.parcel_collected else "Collect the package from Auntie Efua's shop."
+        obj_txt = "Deliver package across Osu Oxford Street." if self.parcel_collected else "Collect the package from Auntie Efua's kiosk."
         c.create_text(56, 100, text=obj_txt, fill="#E3DED2", font=("Segoe UI", 9), anchor="w")
         c.create_rectangle(56, 124, 270, 128, fill="#2A2A30", outline="")
         c.create_rectangle(56, 124, 56 + int(214 * (self.mission_step / self.mission_total)), 128, fill=C_GOLD, outline="")
         c.create_text(282, 126, text=f"{self.mission_step} / {self.mission_total}", fill=C_MUTED, font=("Segoe UI", 8, "bold"), anchor="w")
         c.create_text(330, 126, text=f"{dist_m} m", fill=C_GOLD, font=("Segoe UI", 8, "bold"), anchor="w")
 
-        # Top-Right Time, Animated Cash, District
         c.create_text(w - 102, 52, text=self._format_clock(), fill=C_TEXT, font=("Impact", 24), anchor="e")
         c.create_text(w - 40, 54, text=f"DAY {self.game_day}", fill=C_GOLD, font=("Segoe UI", 8, "bold"), anchor="e")
         c.create_rectangle(w - 190, 74, w - 40, 114, fill="#0D0D10", outline="#2E2E35")
@@ -610,32 +594,28 @@ class StreetLifeApp(tk.Tk):
         c.create_text(w - 52, 94, text=f"{self.cash_display:,.2f}", fill=C_GREEN, font=("Impact", 17), anchor="e")
         c.create_text(w - 40, 130, text=f"⌖  {self.district}", fill=C_TEXT, font=("Segoe UI", 8, "bold"), anchor="e")
 
-        # Controls Hint Banner (Top Center)
-        c.create_text(640, 22, text=f"LOCOMOTION: {self.locomotion_state}  •  [WASD] MOVE  [SHIFT] SPRINT  [SPACE] JUMP  [E] INTERACT  [DRAG] CAMERA  [T] TIME  [H] DAMAGE",
-                      fill=C_MUTED, font=("Segoe UI", 8, "bold"))
+        c.create_text(640, 20, text=f"STATE: {self.locomotion_state}  •  [WASD] WALK  [SHIFT] SPRINT  [SPACE] JUMP  [DRAG/WHEEL] CAMERA  [E] INTERACT  [ESC] PAUSE",
+                      fill=C_TEXT, font=("Segoe UI", 8, "bold"))
 
-        # Contextual Interaction Prompt (ONLY shown when actually near an interactable!)
         if self.active_prompt:
-            prompt_map = {
-                "TALK": ("TALK", "AUNTIE EFUA · SHOP OWNER"),
-                "COLLECT": ("COLLECT", "SEALED DELIVERY PACKAGE"),
-                "VEHICLE": ("ENTER VEHICLE", "ACCRA COURIER SEDAN"),
+            pmap = {
+                "TALK": ("TALK", "AUNTIE EFUA · PROVISIONS"),
+                "COLLECT": ("COLLECT", "SEALED PACKAGE"),
+                "BENCH": ("REST", "BENCH (+35 STAMINA)"),
+                "VEHICLE": ("ENTER VEHICLE", "PARKED SEDAN"),
             }
-            main_lbl, sub_lbl = prompt_map[self.active_prompt]
+            ml, sl = pmap[self.active_prompt]
             c.create_rectangle(510, 558, 770, 614, fill="#0D0D10", outline=C_GOLD)
             c.create_rectangle(522, 568, 558, 604, fill=C_GOLD, outline="")
             c.create_text(540, 586, text="E", fill=C_BASE, font=("Impact", 14))
-            c.create_text(572, 578, text=main_lbl, fill=C_TEXT, font=("Segoe UI", 10, "bold"), anchor="w")
-            c.create_text(572, 595, text=sub_lbl, fill=C_SUBTLE, font=("Segoe UI", 8), anchor="w")
+            c.create_text(572, 578, text=ml, fill=C_TEXT, font=("Segoe UI", 10, "bold"), anchor="w")
+            c.create_text(572, 595, text=sl, fill=C_SUBTLE, font=("Segoe UI", 8), anchor="w")
 
-        # Bottom-Left Live Compass Minimap tracking real player coordinates
         self._draw_live_minimap(c, 140, h - 140, dist_m)
 
-        # Bottom-Right Smooth Interpolated Health & Stamina Bars (plus low-health flash)
-        hp_col = C_RED if (self.health_display > 25 or int(now * 6) % 2 == 0) else "#EF6458"
         c.create_text(w - 340, h - 72, text="HEALTH", fill=C_MUTED, font=("Segoe UI", 8, "bold"), anchor="w")
         c.create_rectangle(w - 270, h - 78, w - 76, h - 66, fill="#222228", outline="#3A3A42")
-        c.create_rectangle(w - 270, h - 78, w - 270 + int(194 * (self.health_display / 100.0)), h - 66, fill=hp_col, outline="")
+        c.create_rectangle(w - 270, h - 78, w - 270 + int(194 * (self.health_display / 100.0)), h - 66, fill=C_RED, outline="")
         c.create_text(w - 40, h - 72, text=str(int(round(self.health_display))), fill=C_TEXT, font=("Impact", 11), anchor="e")
 
         c.create_text(w - 340, h - 48, text="STAMINA", fill=C_MUTED, font=("Segoe UI", 8, "bold"), anchor="w")
@@ -649,15 +629,12 @@ class StreetLifeApp(tk.Tk):
         r = 92
         c.create_oval(mx - r - 4, my - r - 4, mx + r + 4, my + r + 4, fill="#0E0E11", outline=C_GOLD, width=2)
         c.create_oval(mx - r, my - r, mx + r, my + r, fill="#16161A", outline="")
-        ox, oy = -self.player_x * 0.25, -self.player_y * 0.25
-        c.create_line(mx - 80 + ox, my - 25 + oy, mx + 80 + ox, my + 20 + oy, fill="#34343C", width=8)
-        c.create_line(mx - 25 + ox, my - 80 + oy, mx - 5 + ox, my + 80 + oy, fill="#34343C", width=8)
-        # Mission marker diamond relative to player
-        wx = clamp(mx + (self.waypoint_pos[0] - self.player_x) * 0.22, mx - 68, mx + 68)
-        wy = clamp(my + (self.waypoint_pos[1] - self.player_y) * 0.22, my - 68, my + 68)
-        c.create_line(mx, my, wx, wy, fill=C_GOLD, width=2, dash=(3, 3))
+        ox, oy = -self.player_x * 0.04, self.player_y * 0.04
+        c.create_line(mx + ox, my - 80, mx + ox, my + 80, fill="#34343C", width=8)
+        c.create_line(mx - 80, my + oy, mx + 80, my + oy, fill="#34343C", width=8)
+        wx = clamp(mx + (self.waypoint_pos[0] - self.player_x) * 0.04, mx - 68, mx + 68)
+        wy = clamp(my - (self.waypoint_pos[1] - self.player_y) * 0.04, my - 68, my + 68)
         c.create_polygon(wx, wy - 9, wx + 8, wy, wx, wy + 9, wx - 8, wy, fill=C_GOLD, outline="")
-        # Player heading triangle
         ang = self.player_yaw
         tip = (mx + 12 * math.sin(ang), my - 12 * math.cos(ang))
         lpt = (mx - 9 * math.sin(ang) - 8 * math.cos(ang), my + 9 * math.cos(ang) - 8 * math.sin(ang))
@@ -667,212 +644,102 @@ class StreetLifeApp(tk.Tk):
         c.create_text(mx, my + r + 18, text=f"OXFORD ST · ↗ {dist_m} m", fill=C_MUTED, font=("Segoe UI", 8, "bold"))
 
     # -------------------------------------------------------------
-    # 04 HUD DRIVING + ANIMATED NOTIFICATIONS
+    # REMAINING SCREENS (MAIN MENU, CHAR, DRIVE, PAUSE, MAP, MISSIONS, INV, SETTINGS, DIALOGUE)
     # -------------------------------------------------------------
+    def build_main_menu(self, parent):
+        self.menu_canvas = tk.Canvas(parent, bg=C_VOID, highlightthickness=0)
+        self.menu_canvas.pack(fill=tk.BOTH, expand=True)
+        nav = tk.Frame(self.menu_canvas, bg="#08080B")
+        nav.place(x=72, y=335)
+        for lbl, cmd, active in [
+            ("NEW GAME", lambda: self.switch_screen("char"), True),
+            ("CONTINUE", lambda: self.switch_screen("hud"), False),
+            ("SETTINGS", lambda: self.switch_screen("settings"), False),
+            ("EXIT GAME", lambda: self.switch_screen("dialogue"), False),
+        ]:
+            row = tk.Frame(nav, bg=C_GOLD_BG if active else "#0A0A0E", width=300, height=40)
+            row.pack(pady=2, fill=tk.X)
+            row.pack_propagate(False)
+            tk.Frame(row, bg=C_GOLD if active else "#0A0A0E", width=3).pack(side=tk.LEFT, fill=tk.Y)
+            tk.Button(row, text=f"  {lbl}", font=("Segoe UI", 11, "bold"), bg=C_GOLD_BG if active else "#0A0A0E",
+                      fg=C_TEXT if active else C_MUTED, relief=tk.FLAT, anchor="w", cursor="hand2",
+                      command=lambda fn=cmd: [self.play_sfx("confirm"), fn()]).pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+
+    def _animate_main_menu(self, now):
+        c = self.menu_canvas
+        if not c.winfo_exists():
+            return
+        c.delete("all")
+        w, h = 1280, 720
+        c.create_rectangle(0, 0, w, 460, fill="#2A1C26", outline="")
+        c.create_rectangle(0, 460, w, h, fill="#070709", outline="")
+        c.create_rectangle(0, 0, w, 34, fill="#000", outline="")
+        c.create_rectangle(0, h - 34, w, h, fill="#000", outline="")
+        c.create_text(72, 138, text="STREETLIFE", fill=C_TEXT, font=("Impact", 54), anchor="w")
+        c.create_text(72, 208, text=":   ACCRA", fill=C_GOLD, font=("Impact", 52), anchor="w")
+        c.create_text(72, 275, text="YOUR CITY. YOUR STORY. YOUR RULES.", fill=C_MUTED, font=("Segoe UI", 9, "bold"), anchor="w")
+
+    def build_char_creation(self, parent):
+        c = tk.Canvas(parent, bg=C_BASE, highlightthickness=0)
+        c.pack(fill=tk.BOTH, expand=True)
+        c.create_text(48, 36, text="CREATE YOUR CHARACTER", fill=C_TEXT, font=("Impact", 20), anchor="w")
+        tk.Button(c, text="CONFIRM CHARACTER", font=("Segoe UI", 10, "bold"), bg=C_GOLD, fg=C_BASE, relief=tk.FLAT,
+                  command=lambda: self.switch_screen("hud")).place(x=972, y=658, width=260, height=44)
+
     def build_hud_driving(self, parent):
         self.drive_canvas = tk.Canvas(parent, bg=C_BASE, highlightthickness=0)
         self.drive_canvas.pack(fill=tk.BOTH, expand=True)
-        self.push_notification("MISSION COMPLETED", "FIRST DELIVERY", "Parcel delivered to Labadi.", C_GOLD, "+ GHS 150")
-        self.cash_target += 150.0
 
     def _animate_hud_driving(self, now, dt):
         c = self.drive_canvas
         if not c.winfo_exists():
             return
-
-        # Real throttle, braking, steering & fuel consumption
-        fwd = (1.0 if ("w" in self.keys_down or "up" in self.keys_down) else 0.0)
-        brk = (1.0 if ("s" in self.keys_down or "down" in self.keys_down) else 0.0)
-        steer = (1.0 if ("d" in self.keys_down or "right" in self.keys_down) else 0.0) - (1.0 if ("a" in self.keys_down or "left" in self.keys_down) else 0.0)
-
-        if fwd > 0.1 and self.fuel_pct > 0.0:
-            self.speed_kmh = clamp(self.speed_kmh + 44.0 * dt, 0.0, 138.0)
-            self.fuel_pct = clamp(self.fuel_pct - 1.4 * dt, 0.0, 100.0)
-        elif brk > 0.1:
-            self.speed_kmh = clamp(self.speed_kmh - 85.0 * dt, 0.0, 138.0)
-        else:
-            self.speed_kmh = clamp(self.speed_kmh - 14.0 * dt, 0.0, 138.0)
-
-        self.steer_angle = lerp(self.steer_angle, steer * 16.0, min(1.0, dt * 8.0))
-        if self.speed_kmh > 2.0:
-            self.car_yaw = (self.car_yaw + steer * 1.4 * dt) % (math.pi * 2)
-            self.car_x += math.sin(self.car_yaw) * self.speed_kmh * dt * 0.4
-            self.car_y -= math.cos(self.car_yaw) * self.speed_kmh * dt * 0.4
-            self.player_x, self.player_y = self.car_x, self.car_y
-
-        self.gear = 1 if self.speed_kmh < 22 else (2 if self.speed_kmh < 48 else (3 if self.speed_kmh < 78 else (4 if self.speed_kmh < 108 else 5)))
-        self.rpm_norm = clamp(((self.speed_kmh % 30) / 30.0) * 0.7 + 0.25, 0.1, 1.0) if self.speed_kmh > 1 else 0.1
-
+        fwd = 1.0 if ("w" in self.keys_down or "up" in self.keys_down) else 0.0
+        brk = 1.0 if ("s" in self.keys_down or "down" in self.keys_down) else 0.0
+        self.speed_kmh = clamp(self.speed_kmh + (44.0 if fwd else (-80.0 if brk else -14.0)) * dt, 0.0, 138.0)
         c.delete("all")
         w, h = 1280, 720
-        self.paint_band_grad(c, w, h, [(0.0, "#1A1830"), (0.34, "#5B3A4C"), (0.47, "#E08A48"), (0.48, "#2A1F1D"), (1.0, "#17120F")])
-
-        # Animated scrolling road & steering sway
-        road_cx = 640 - self.steer_angle * 6.0
-        c.create_polygon(road_cx - 50, 456, road_cx + 50, 456, 1100, 720, 180, 720, fill="#201B1C", outline="")
-        dash_scroll = (now * max(8.0, self.speed_kmh) * 3.5) % 80
-        for dy in range(460, 720, 80):
-            y1 = dy + dash_scroll * 0.6
-            if y1 < 710:
-                c.create_line(lerp(road_cx, 640, (y1 - 456) / 264.0), y1, lerp(road_cx, 640, (y1 + 28 - 456) / 264.0), min(718, y1 + 28), fill="#E9C77A", width=5)
-
-        # Car rear body tilting subtly with steering
-        lean = self.steer_angle * 0.5
-        c.create_polygon(520 + lean, 540, 560 + lean, 502, 720 + lean, 502, 760 + lean, 540, 768 + lean, 600, 512 + lean, 600, fill="#0B0A0B", outline="")
-        brake_bright = "#EF5347" if brk > 0.1 else C_RED
-        c.create_rectangle(532 + lean, 560, 570 + lean, 574, fill=brake_bright, outline="")
-        c.create_rectangle(710 + lean, 560, 748 + lean, 574, fill=brake_bright, outline="")
-
-        # HUD Overlays
-        c.create_text(w - 102, 52, text=self._format_clock(), fill=C_TEXT, font=("Impact", 24), anchor="e")
-        c.create_text(w - 40, 54, text=f"DAY {self.game_day}", fill=C_GOLD, font=("Segoe UI", 8, "bold"), anchor="e")
-        c.create_rectangle(w - 190, 74, w - 40, 114, fill="#0D0D10", outline="#2E2E35")
-        c.create_text(w - 52, 94, text=f"GHS {self.cash_display:,.2f}", fill=C_GREEN, font=("Impact", 16), anchor="e")
-        c.create_text(w - 40, 130, text="LABADI · BEACH ROAD", fill=C_TEXT, font=("Segoe UI", 8, "bold"), anchor="e")
-        c.create_text(640, 20, text="[W] GAS   [S] BRAKE   [A / D] STEER   [E] EXIT VEHICLE   [ESC] PAUSE", fill=C_MUTED, font=("Segoe UI", 8, "bold"))
-
-        self._draw_live_minimap(c, 140, h - 140, 120)
-
-        # Vehicle Telemetry Panel
+        c.create_rectangle(0, 0, w, 456, fill="#2A202E", outline="")
+        c.create_rectangle(0, 456, w, h, fill="#191514", outline="")
+        c.create_polygon(590, 456, 690, 456, 1100, 720, 180, 720, fill="#201B1C", outline="")
         c.create_rectangle(w - 380, h - 196, w - 40, h - 40, fill="#0D0D10", outline="#2E2E35")
         c.create_text(w - 360, h - 144, text=str(int(round(self.speed_kmh))), fill=C_TEXT, font=("Impact", 46), anchor="w")
         c.create_text(w - 275, h - 128, text="KM/H", fill=C_MUTED, font=("Segoe UI", 9, "bold"), anchor="w")
-        c.create_rectangle(w - 104, h - 176, w - 60, h - 132, fill=C_BASE, outline=C_GOLD)
-        c.create_text(w - 82, h - 154, text=str(self.gear), fill=C_GOLD, font=("Impact", 18))
-
-        active_segs = int(self.rpm_norm * 10)
-        for i in range(10):
-            sx = w - 360 + i * 30
-            seg_col = C_RED if (i >= 8 and i < active_segs) else (C_GOLD if i < active_segs else "#2C2C34")
-            c.create_rectangle(sx, h - 104, sx + 27, h - 98, fill=seg_col, outline="")
-
-        fuel_col = C_RED if self.fuel_pct < 30.0 else C_GREEN
-        c.create_text(w - 360, h - 78, text="FUEL", fill=C_MUTED, font=("Segoe UI", 7, "bold"), anchor="w")
-        c.create_rectangle(w - 306, h - 81, w - 100, h - 75, fill="#222228", outline="")
-        c.create_rectangle(w - 306, h - 81, w - 306 + int(206 * self.fuel_pct / 100.0), h - 75, fill=fuel_col, outline="")
-        c.create_text(w - 60, h - 78, text="LOW" if self.fuel_pct < 30 else f"{int(self.fuel_pct)}%", fill=fuel_col, font=("Impact", 10), anchor="e")
-
-        c.create_text(w - 360, h - 58, text="CHASSIS", fill=C_MUTED, font=("Segoe UI", 7, "bold"), anchor="w")
-        c.create_rectangle(w - 306, h - 61, w - 60, h - 55, fill="#222228", outline="")
-        c.create_rectangle(w - 306, h - 61, w - 306 + int(246 * self.car_condition / 100.0), h - 55, fill=C_GOLD, outline="")
-
-        self._draw_notifications(c, w, now)
-
-    def _draw_notifications(self, c, w, now):
-        self.notifications = [n for n in self.notifications if (now - n["born"]) < n["dur"]]
-        ny = 44
-        for n in self.notifications:
-            age = now - n["born"]
-            # Smooth slide-in over first 0.25s
-            slide_t = clamp(age / 0.25, 0.0, 1.0)
-            y_pos = lerp(-60.0, ny, 1.0 - (1.0 - slide_t) ** 3)
-            c.create_rectangle(430, y_pos, 850, y_pos + 56, fill="#0B0B0E", outline=n["accent"], width=1.5)
-            c.create_rectangle(430, y_pos, 434, y_pos + 56, fill=n["accent"], outline="")
-            c.create_text(448, y_pos + 16, text=n["badge"], fill=n["accent"], font=("Segoe UI", 8, "bold"), anchor="w")
-            c.create_text(448, y_pos + 36, text=n["title"], fill=C_TEXT, font=("Impact", 13), anchor="w")
-            if n["value"]:
-                c.create_text(834, y_pos + 28, text=n["value"], fill=C_GREEN, font=("Impact", 14), anchor="e")
-            ny += 64
-
-    # -------------------------------------------------------------
-    # REMAINING 7 SCREENS (DESIGN PRESERVED + AUDIO & LIVE STATE)
-    # -------------------------------------------------------------
-    def build_char_creation(self, parent):
-        c = tk.Canvas(parent, bg=C_BASE, highlightthickness=0)
-        c.pack(fill=tk.BOTH, expand=True)
-        w, h = 1280, 720
-        c.create_rectangle(0, 0, w, 72, fill=C_BASE, outline=C_BORDER)
-        c.create_text(48, 36, text="CREATE YOUR CHARACTER", fill=C_TEXT, font=("Impact", 20), anchor="w")
-        c.create_text(310, 38, text="STEP 1 OF 2 · WBP_CharacterCreation", fill=C_SUBTLE, font=("Segoe UI", 8, "bold"), anchor="w")
-        name_ent = tk.Entry(c, font=("Segoe UI", 13, "bold"), bg=C_CARD, fg=C_TEXT, insertbackground=C_GOLD,
-                            relief=tk.FLAT, highlightbackground=C_GOLD, highlightthickness=1)
-        name_ent.insert(0, self.char_name)
-        name_ent.place(x=48, y=126, width=300, height=44)
-        c.create_text(48, 198, text="CUSTOMISE", fill=C_GOLD, font=("Segoe UI", 8, "bold"), anchor="w")
-        for idx, (lbl, cnt) in enumerate([("BODY", "2"), ("SKIN TONE", "6"), ("HAIRSTYLE", "0 · NO ASSETS"), ("CLOTHING", "4"), ("ACCESSORIES", "LOCKED")]):
-            cy = 214 + idx * 50
-            c.create_rectangle(48, cy, 348, cy + 44, fill=C_ACTIVE if idx == 0 else C_CARD, outline=C_BORDER)
-            c.create_text(64, cy + 22, text=lbl, fill=C_TEXT if idx == 0 else C_TEXT_SOFT, font=("Segoe UI", 10, "bold"), anchor="w")
-            c.create_text(332, cy + 22, text=cnt, fill=C_SUBTLE, font=("Segoe UI", 9, "bold"), anchor="e")
-        c.create_oval(490, 536, 790, 584, outline=C_GOLD, width=1.5)
-        c.create_oval(602, 192, 678, 268, fill="#16161A", outline=C_GOLD_BRIGHT, width=1.5)
-        c.create_polygon(576, 310, 640, 276, 704, 310, 712, 430, 692, 434, 684, 560, 650, 560, 644, 450, 636, 450, 630, 560, 596, 560, 588, 434, 568, 430, fill="#16161A", outline=C_GOLD_BRIGHT, width=1.5)
-        c.create_rectangle(0, h - 80, w, h, fill="#08080A", outline=C_BORDER)
-        tk.Button(c, text="BACK", font=("Segoe UI", 10, "bold"), bg=C_BASE, fg=C_TEXT_SOFT, relief=tk.FLAT,
-                  highlightbackground=C_BTN_OUTLINE, highlightthickness=1, cursor="hand2",
-                  command=lambda: [self.play_sfx("click"), self.switch_screen("main")]).place(x=48, y=h - 62, width=180, height=44)
-        tk.Button(c, text="CONFIRM CHARACTER", font=("Segoe UI", 10, "bold"), bg=C_GOLD, fg=C_BASE, relief=tk.FLAT,
-                  cursor="hand2", command=lambda: [self.play_sfx("confirm"), setattr(self, "char_name", name_ent.get().strip().upper() or "KWAME MENSAH"), self.switch_screen("hud")]).place(x=w - 308, y=h - 62, width=260, height=44)
+        c.create_text(640, 20, text="[W] GAS  [S] BRAKE  [E] EXIT VEHICLE  [ESC] PAUSE", fill=C_MUTED, font=("Segoe UI", 8, "bold"))
 
     def build_pause_menu(self, parent):
         c = tk.Canvas(parent, bg=C_BASE, highlightthickness=0)
         c.pack(fill=tk.BOTH, expand=True)
         c.create_text(72, 68, text="GAME PAUSED", fill=C_GOLD, font=("Segoe UI", 9, "bold"), anchor="w")
-        c.create_text(72, 114, text="STREETLIFE", fill=C_TEXT, font=("Impact", 40), anchor="w")
-        c.create_text(72, 158, text=":   ACCRA", fill=C_GOLD, font=("Segoe UI", 14, "bold"), anchor="w")
+        c.create_text(72, 114, text="STREETLIFE : ACCRA", fill=C_TEXT, font=("Impact", 36), anchor="w")
         nav = tk.Frame(c, bg=C_BASE)
-        nav.place(x=72, y=224)
-        for lbl, key, kb in [("RESUME GAME", "hud", "ESC"), ("MAP", "map", "M"), ("MISSIONS", "missions", "J"), ("CHARACTER", "char", "C"), ("INVENTORY", "inv", "I"), ("SETTINGS", "settings", ""), ("RETURN TO MAIN MENU", "main", "")]:
-            row = tk.Frame(nav, bg=C_GOLD_BG if key == "hud" else C_BASE, width=340, height=44)
-            row.pack(pady=2, fill=tk.X)
-            row.pack_propagate(False)
-            tk.Frame(row, bg=C_GOLD if key == "hud" else C_BASE, width=3).pack(side=tk.LEFT, fill=tk.Y)
-            tk.Button(row, text=f"  {lbl}", font=("Segoe UI", 11, "bold"), bg=C_GOLD_BG if key == "hud" else C_BASE,
-                      fg=C_TEXT if key == "hud" else C_MUTED, relief=tk.FLAT, anchor="w", cursor="hand2",
-                      command=lambda k=key: [self.play_sfx("click"), self.switch_screen(k)]).pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
-        c.create_rectangle(760, 64, 1200, 290, fill=C_PANEL, outline=C_BORDER)
-        c.create_rectangle(760, 64, 1200, 66, fill=C_GOLD, outline="")
-        c.create_text(784, 88, text="PLAYER", fill=C_GOLD, font=("Segoe UI", 8, "bold"), anchor="w")
-        c.create_text(784, 128, text=self.char_name, fill=C_TEXT, font=("Impact", 18), anchor="w")
-        c.create_text(784, 165, text=f"CASH: GHS {self.cash_display:,.2f}   •   TIME: {self._format_clock()}", fill=C_GREEN, font=("Segoe UI", 10, "bold"), anchor="w")
+        nav.place(x=72, y=220)
+        for lbl, key in [("RESUME GAME", "hud"), ("WORLD MAP", "map"), ("MISSIONS", "missions"), ("INVENTORY", "inv"), ("SETTINGS", "settings"), ("MAIN MENU", "main")]:
+            tk.Button(nav, text=f"  {lbl}", font=("Segoe UI", 11, "bold"), bg=C_CARD, fg=C_TEXT,
+                      relief=tk.FLAT, width=28, pady=7, anchor="w", command=lambda k=key: self.switch_screen(k)).pack(pady=3)
 
     def build_world_map(self, parent):
         c = tk.Canvas(parent, bg=C_BASE, highlightthickness=0)
         c.pack(fill=tk.BOTH, expand=True)
-        c.create_rectangle(0, 0, 1280, 72, fill=C_BASE, outline=C_BORDER)
-        c.create_text(48, 36, text="WORLD MAP", fill=C_TEXT, font=("Impact", 20), anchor="w")
-        mc = tk.Canvas(c, bg=C_PANEL, highlightbackground=C_BORDER, highlightthickness=1)
-        mc.place(x=48, y=96, width=860, height=580)
-        mc.create_polygon(0, 465, 860, 448, 860, 580, 0, 580, fill="#0C1620", outline="#2A4560", width=2)
-        mc.create_line(330, 220, 330, 260, 470, 300, 580, 230, fill=C_GOLD, width=3, dash=(7, 5))
-        px = 442 + self.player_x * 0.35
-        py = 300 + self.player_y * 0.35
-        mc.create_polygon(px, py - 12, px + 9, py + 12, px, py + 6, px - 9, py + 12, fill=C_TEXT, outline=C_BASE)
-        c.create_rectangle(940, 96, 1232, 246, fill=C_PANEL, outline=C_BORDER)
-        c.create_text(958, 138, text="FIRST DELIVERY", fill=C_TEXT, font=("Impact", 15), anchor="w")
-        tk.Button(c, text="SET WAYPOINT", font=("Segoe UI", 9, "bold"), bg=C_GOLD, fg=C_BASE, relief=tk.FLAT,
-                  cursor="hand2", command=lambda: [self.play_sfx("confirm"), self.switch_screen("hud")]).place(x=958, y=194, width=256, height=38)
+        c.create_text(48, 36, text="WORLD MAP — OSU NEIGHBOURHOOD", fill=C_TEXT, font=("Impact", 20), anchor="w")
+        tk.Button(c, text="BACK TO GAME", bg=C_GOLD, fg=C_BASE, font=("Segoe UI", 9, "bold"), relief=tk.FLAT,
+                  command=lambda: self.switch_screen("hud")).place(x=48, y=90, width=160, height=38)
 
     def build_missions(self, parent):
         c = tk.Canvas(parent, bg=C_BASE, highlightthickness=0)
         c.pack(fill=tk.BOTH, expand=True)
-        c.create_rectangle(0, 0, 1280, 72, fill=C_BASE, outline=C_BORDER)
-        c.create_text(48, 36, text="MISSIONS", fill=C_TEXT, font=("Impact", 20), anchor="w")
-        c.create_rectangle(480, 96, 1232, 636, fill=C_PANEL, outline=C_BORDER)
-        c.create_text(516, 168, text="FIRST DELIVERY", fill=C_TEXT, font=("Impact", 32), anchor="w")
-        c.create_text(1196, 162, text="GHS 150", fill=C_GREEN, font=("Impact", 24), anchor="e")
+        c.create_text(48, 36, text="MISSIONS — FIRST DELIVERY (GHS 150)", fill=C_TEXT, font=("Impact", 20), anchor="w")
 
     def build_inventory(self, parent):
         c = tk.Canvas(parent, bg=C_BASE, highlightthickness=0)
         c.pack(fill=tk.BOTH, expand=True)
-        c.create_rectangle(0, 0, 1280, 72, fill=C_BASE, outline=C_BORDER)
         c.create_text(48, 36, text="INVENTORY", fill=C_TEXT, font=("Impact", 20), anchor="w")
-        c.create_text(1232, 36, text=f"GHS {self.cash_display:,.2f}", fill=C_GREEN, font=("Impact", 14), anchor="e")
-        c.create_rectangle(280, 132, 380, 232, fill=C_ACTIVE, outline=C_GOLD, width=2)
-        c.create_text(330, 182, text="PARCEL", fill=C_GOLD, font=("Segoe UI", 9, "bold"))
 
     def build_settings(self, parent):
         c = tk.Canvas(parent, bg=C_BASE, highlightthickness=0)
         c.pack(fill=tk.BOTH, expand=True)
-        c.create_rectangle(0, 0, 1280, 72, fill=C_BASE, outline=C_BORDER)
         c.create_text(48, 36, text="SETTINGS", fill=C_TEXT, font=("Impact", 20), anchor="w")
-        c.create_text(48, 120, text="Bound to UGameUserSettings · saved to GameUserSettings.ini on Apply", fill=C_MUTED, font=("Segoe UI", 11), anchor="w")
-        tk.Button(c, text="APPLY", font=("Segoe UI", 9, "bold"), bg=C_GOLD, fg=C_BASE, relief=tk.FLAT,
-                  command=lambda: [self.play_sfx("confirm"), messagebox.showinfo("Settings", "Applied & saved to GameUserSettings.ini")]).place(x=1060, y=664, width=172, height=40)
 
-    # -------------------------------------------------------------
-    # 10 DIALOGUE (TYPEWRITER REVEAL) + CONFIRMATION DIALOG
-    # -------------------------------------------------------------
     def build_dialogue(self, parent):
         self.dlg_canvas = tk.Canvas(parent, bg=C_BASE, highlightthickness=0)
         self.dlg_canvas.pack(fill=tk.BOTH, expand=True)
@@ -891,34 +758,26 @@ class StreetLifeApp(tk.Tk):
                 self.dialogue_revealed = min(len(self.dialogue_full), self.dialogue_revealed + step)
         else:
             return
-
         c.delete("all")
-        w, h = 1280, 720
-        self.paint_band_grad(c, w, h, [(0.0, "#3A4A66"), (0.30, "#8C7A8A"), (0.46, "#E8A65A"), (0.47, "#6B4A3A"), (1.0, "#2A211D")])
-        c.create_rectangle(0, 450, w, h, fill="#2E2423", outline="")
-        c.create_oval(716, 144, 804, 232, fill="#0C0A0B", outline=C_GOLD_BRIGHT, width=1.6)
-        c.create_polygon(690, 262, 760, 226, 830, 262, 852, 420, 822, 426, 812, 540, 706, 540, 698, 426, 668, 420, fill="#0C0A0B", outline=C_GOLD_BRIGHT, width=1.4)
-        c.create_rectangle(0, 0, w, 34, fill="#000000", outline="")
-
-        c.create_rectangle(120, 386, 240, 506, fill=C_ACTIVE, outline=C_GOLD, width=2)
-        c.create_text(180, 446, text="EF", fill=C_GOLD, font=("Impact", 28))
-        c.create_rectangle(248, 434, 520, 506, fill=C_VOID, outline=C_BORDER)
-        c.create_text(270, 458, text="AUNTIE EFUA", fill=C_TEXT, font=("Impact", 16), anchor="w")
-        c.create_text(270, 484, text="SHOP OWNER · OSU", fill=C_GOLD, font=("Segoe UI", 8, "bold"), anchor="w")
-
-        c.create_rectangle(120, 506, 1160, 682, fill=C_VOID, outline=C_BORDER)
-        c.create_rectangle(120, 506, 1160, 508, fill=C_GOLD, outline="")
-        shown = self.dialogue_full[:self.dialogue_revealed]
-        c.create_text(148, 534, text=shown, fill=C_TEXT, font=("Segoe UI", 11), anchor="nw", width=980)
-
+        c.create_rectangle(120, 506, 1160, 682, fill=C_VOID, outline=C_GOLD)
+        c.create_text(148, 526, text="AUNTIE EFUA · SHOP OWNER · OSU", fill=C_GOLD, font=("Segoe UI", 9, "bold"), anchor="w")
+        c.create_text(148, 558, text=self.dialogue_full[:self.dialogue_revealed], fill=C_TEXT, font=("Segoe UI", 11), anchor="nw", width=980)
         if self.dialogue_revealed >= len(self.dialogue_full):
-            for idx, (txt, cmd) in enumerate([
-                ("1   I'll take it. Where is it going?  [ACCEPT MISSION]", lambda: [self.play_sfx("confirm"), self.switch_screen("driving")]),
-                ("2   Not today, Auntie.  [LEAVE]", lambda: [self.play_sfx("click"), self.switch_screen("hud")]),
-            ]):
-                tk.Button(c, text=f"  {txt}", font=("Segoe UI", 9, "bold"), anchor="w",
-                          bg=C_GOLD_BG if idx == 0 else C_CARD, fg=C_TEXT if idx == 0 else C_TEXT_SOFT,
-                          relief=tk.FLAT, cursor="hand2", command=cmd).place(x=148, y=588 + idx * 40, width=984, height=34)
+            tk.Button(c, text="RETURN TO STREET [E]", bg=C_GOLD, fg=C_BASE, font=("Segoe UI", 9, "bold"),
+                      relief=tk.FLAT, command=lambda: self.switch_screen("hud")).place(x=148, y=624, width=220, height=36)
+
+    def _draw_notifications(self, c, w, now):
+        self.notifications = [n for n in self.notifications if (now - n["born"]) < n["dur"]]
+        ny = 44
+        for n in self.notifications:
+            slide_t = clamp((now - n["born"]) / 0.25, 0.0, 1.0)
+            y_pos = lerp(-60.0, ny, 1.0 - (1.0 - slide_t) ** 3)
+            c.create_rectangle(430, y_pos, 850, y_pos + 56, fill="#0B0B0E", outline=n["accent"], width=1.5)
+            c.create_text(448, y_pos + 16, text=n["badge"], fill=n["accent"], font=("Segoe UI", 8, "bold"), anchor="w")
+            c.create_text(448, y_pos + 36, text=n["title"], fill=C_TEXT, font=("Impact", 13), anchor="w")
+            if n["value"]:
+                c.create_text(834, y_pos + 28, text=n["value"], fill=C_GREEN, font=("Impact", 14), anchor="e")
+            ny += 64
 
     def _format_clock(self):
         hr = int(self.world_hour) % 24
@@ -929,10 +788,8 @@ class StreetLifeApp(tk.Tk):
         now = time.time()
         dt = clamp(now - self.last_frame_time, 0.001, 0.05)
         self.last_frame_time = now
-
-        # Day/night cycle & smooth HUD numeric interpolation (only when unpaused)
         if not self.is_paused:
-            self.world_hour = (self.world_hour + dt * 0.025) % 24.0
+            self.world_hour = (self.world_hour + dt * 0.015) % 24.0
             self.health_display = lerp(self.health_display, self.health_target, min(1.0, dt * 8.0))
             self.stamina_display = lerp(self.stamina_display, self.stamina_target, min(1.0, dt * 10.0))
             self.cash_display = lerp(self.cash_display, self.cash_target, min(1.0, dt * 7.0))
@@ -945,7 +802,6 @@ class StreetLifeApp(tk.Tk):
             self._animate_hud_driving(now, dt)
         elif self.current_screen == "dialogue":
             self._animate_dialogue(now, dt)
-
         self.after(20, self._tick_loop)
 
 

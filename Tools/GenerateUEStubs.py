@@ -215,7 +215,62 @@ extern UEngine* GEngine;
 class UWorld {
 public:
     bool LineTraceSingleByChannel(FHitResult&, const FVector&, const FVector&, ECollisionChannel, const FCollisionQueryParams&) { return false; }
+    template <typename T> T* SpawnActor() { return nullptr; }
 };
+""",
+
+    "Animation/AnimInstance.h": """#pragma once
+#include "CoreMinimal.h"
+class APawn;
+class UAnimInstance {
+public:
+    virtual void NativeInitializeAnimation() {}
+    virtual void NativeUpdateAnimation(float) {}
+    APawn* TryGetPawnOwner() const { return nullptr; }
+};
+""",
+
+    "Engine/StaticMesh.h": """#pragma once
+#include "CoreMinimal.h"
+class UStaticMesh {};
+""",
+
+    "Materials/MaterialInstanceDynamic.h": """#pragma once
+#include "CoreMinimal.h"
+class UMaterialInstanceDynamic {
+public:
+    void SetVectorParameterValue(const wchar_t*, const FLinearColor&) {}
+};
+""",
+
+    "Components/StaticMeshComponent.h": """#pragma once
+#include "CoreMinimal.h"
+class UStaticMesh;
+class UMaterialInstanceDynamic;
+class UStaticMeshComponent : public USceneComponent {
+public:
+    void SetStaticMesh(UStaticMesh*) {}
+    void SetRelativeLocation(const FVector&) {}
+    void SetRelativeRotation(const FRotator&) {}
+    void SetRelativeScale3D(const FVector&) {}
+    void SetWorldScale3D(const FVector&) {}
+    void SetCollisionProfileName(const wchar_t*) {}
+    void SetupAttachment(void*) {}
+    void RegisterComponent() {}
+    UMaterialInstanceDynamic* CreateAndSetMaterialInstanceDynamic(int32) { return nullptr; }
+};
+""",
+
+    "UObject/ConstructorHelpers.h": """#pragma once
+#include "CoreMinimal.h"
+namespace ConstructorHelpers {
+    template <typename T>
+    struct FObjectFinder {
+        T* Object = nullptr;
+        FObjectFinder(const wchar_t*) {}
+        bool Succeeded() const { return false; }
+    };
+}
 """,
 
     "Input/Reply.h": """#pragma once
@@ -459,6 +514,9 @@ HEADERS = [
     "StreetLifeGameplayTypes",
     "StreetLifeInteractableInterface",
     "StreetLifeCharacter",
+    "StreetLifeCharacterAnimInstance",
+    "StreetLifeInteractableProp",
+    "StreetLifeNeighbourhoodBuilder",
     "StreetLifeVehiclePawn",
     "StreetLifeWorldAtmosphere",
     "StreetLifeMainMenuWidget",
@@ -487,6 +545,8 @@ public_dir = os.path.join(source_dir, "Public")
 private_dir = os.path.join(source_dir, "Private")
 ui_public = os.path.join(public_dir, "UI")
 gameplay_public = os.path.join(public_dir, "Gameplay")
+chars_public = os.path.join(public_dir, "Characters")
+env_public = os.path.join(public_dir, "Environment")
 ui_private = os.path.join(private_dir, "UI")
 
 include_flags = [
@@ -494,6 +554,8 @@ include_flags = [
     f"-I{public_dir}",
     f"-I{ui_public}",
     f"-I{gameplay_public}",
+    f"-I{chars_public}",
+    f"-I{env_public}",
     f"-I{STUB_DIR}",
     "-std=c++20",
     "-DSTREETLIFEACCRA_API=",
@@ -527,6 +589,8 @@ clangd_config = f"""CompileFlags:
     - -I{public_dir.replace('\\\\', '/')}
     - -I{ui_public.replace('\\\\', '/')}
     - -I{gameplay_public.replace('\\\\', '/')}
+    - -I{chars_public.replace('\\\\', '/')}
+    - -I{env_public.replace('\\\\', '/')}
     - -I{STUB_DIR.replace('\\\\', '/')}
     - -std=c++20
     - -DSTREETLIFEACCRA_API=

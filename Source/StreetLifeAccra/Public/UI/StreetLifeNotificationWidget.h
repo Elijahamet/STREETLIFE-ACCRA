@@ -46,6 +46,15 @@ protected:
 	UPROPERTY(meta = (BindWidgetOptional))
 	TObjectPtr<UImage> Img_NotificationIcon;
 
+	UPROPERTY(EditDefaultsOnly, Category = "Notification|Audio")
+	TObjectPtr<USoundBase> Sound_NotifyInfo;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Notification|Audio")
+	TObjectPtr<USoundBase> Sound_NotifySuccess;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Notification|Audio")
+	TObjectPtr<USoundBase> Sound_NotifyWarning;
+
 	TArray<FStreetLifeNotificationData> NotificationQueue;
 	bool bIsDisplayingNotification;
 	float CurrentDisplayTimer;

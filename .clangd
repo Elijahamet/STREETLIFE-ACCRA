@@ -3,6 +3,7 @@ CompileFlags:
     - -Ic:\Users\Elijah\Desktop\game\STREETLIFE-ACCRA\Source\StreetLifeAccra
     - -Ic:\Users\Elijah\Desktop\game\STREETLIFE-ACCRA\Source\StreetLifeAccra\Public
     - -Ic:\Users\Elijah\Desktop\game\STREETLIFE-ACCRA\Source\StreetLifeAccra\Public\UI
+    - -Ic:\Users\Elijah\Desktop\game\STREETLIFE-ACCRA\Source\StreetLifeAccra\Public\Gameplay
     - -Ic:\Users\Elijah\Desktop\game\STREETLIFE-ACCRA\Intermediate\Build\UnrealStub
     - -std=c++20
     - -DSTREETLIFEACCRA_API=

@@ -71,6 +71,7 @@ void UStreetLifeMainMenuWidget::OnNewGameClicked()
 void UStreetLifeMainMenuWidget::OnContinueClicked()
 {
 	PlaySoundSelect();
+	PlayMenuFadeOutAnim();
 	UStreetLifeGameInstance* GI = Cast<UStreetLifeGameInstance>(GetGameInstance());
 	if (GI)
 	{

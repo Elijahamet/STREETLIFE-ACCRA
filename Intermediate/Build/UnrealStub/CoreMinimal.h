@@ -21,6 +21,9 @@
 #ifndef UMETA
 #define UMETA(...)
 #endif
+#ifndef UINTERFACE
+#define UINTERFACE(...)
+#endif
 #ifndef STREETLIFEACCRA_API
 #define STREETLIFEACCRA_API
 #endif
@@ -52,6 +55,8 @@ struct FString
 	FString() = default;
 	FString(const wchar_t* S) : Str(S) {}
 	bool IsEmpty() const { return Str == nullptr || Str[0] == L'\0'; }
+	int32 Len() const { return 0; }
+	FString Left(int32) const { return FString(); }
 	const wchar_t* operator*() const { return Str ? Str : L""; }
 	FString TrimStartAndEnd() const { return *this; }
 	bool Contains(const wchar_t* Sub) const { return false; }
@@ -78,7 +83,14 @@ struct FVector
 	float X = 0.0f, Y = 0.0f, Z = 0.0f;
 	FVector() = default;
 	FVector(float InX, float InY, float InZ) : X(InX), Y(InY), Z(InZ) {}
+	float Size2D() const { return 0.0f; }
+	bool IsZero() const { return X == 0.0f && Y == 0.0f && Z == 0.0f; }
+	FVector operator*(float S) const { return FVector(X * S, Y * S, Z * S); }
+	FVector operator+(const FVector& O) const { return FVector(X + O.X, Y + O.Y, Z + O.Z); }
+	FVector operator-(const FVector& O) const { return FVector(X - O.X, Y - O.Y, Z - O.Z); }
+	static FVector CrossProduct(const FVector&, const FVector&) { return FVector(); }
 	static const FVector ZeroVector;
+	static const FVector UpVector;
 };
 
 struct FVector2D
@@ -86,12 +98,17 @@ struct FVector2D
 	float X = 0.0f, Y = 0.0f;
 	FVector2D() = default;
 	FVector2D(float InX, float InY) : X(InX), Y(InY) {}
+	float Size() const { return 0.0f; }
+	FVector2D operator-(const FVector2D& O) const { return FVector2D(X - O.X, Y - O.Y); }
 	static const FVector2D ZeroVector;
 };
 
 struct FRotator
 {
 	float Pitch = 0.0f, Yaw = 0.0f, Roll = 0.0f;
+	FRotator() = default;
+	FRotator(float InPitch, float InYaw, float InRoll) : Pitch(InPitch), Yaw(InYaw), Roll(InRoll) {}
+	FVector Vector() const { return FVector(1.0f, 0.0f, 0.0f); }
 };
 
 struct FLinearColor
@@ -159,7 +176,42 @@ namespace FMath
 	template <typename T>
 	inline T Clamp(T X, T Min, T Max) { return (X < Min) ? Min : ((X > Max) ? Max : X); }
 	inline int32 RoundToInt(float X) { return (int32)X; }
+	inline float Abs(float X) { return X < 0.0f ? -X : X; }
+	inline float FInterpTo(float Current, float Target, float, float) { return Target; }
 }
+
+struct FTickFunction { bool bCanEverTick = true; };
+struct FDamageEvent {};
+enum ECollisionChannel { ECC_Visibility };
+struct FCollisionQueryParams { void AddIgnoredActor(const void*) {} };
+class AActor;
+struct FHitResult { AActor* GetActor() const { return nullptr; } };
+class UWorld;
+class UGameInstance;
+class USceneComponent {};
+
+class AActor {
+public:
+	FTickFunction PrimaryActorTick;
+	USceneComponent* RootComponent = nullptr;
+	virtual ~AActor() = default;
+	virtual void BeginPlay() {}
+	virtual void Tick(float) {}
+	FVector GetActorLocation() const { return FVector(); }
+	FRotator GetActorRotation() const { return FRotator(); }
+	FVector GetActorForwardVector() const { return FVector(1,0,0); }
+	FVector GetActorRightVector() const { return FVector(0,1,0); }
+	void SetActorLocation(const FVector&) {}
+	void SetActorRotation(const FRotator&) {}
+	void AddActorLocalRotation(const FRotator&) {}
+	void AddActorWorldOffset(const FVector&, bool = false) {}
+	void SetActorHiddenInGame(bool) {}
+	void SetActorEnableCollision(bool) {}
+	UWorld* GetWorld() const { return nullptr; }
+	UGameInstance* GetGameInstance() const { return nullptr; }
+	template <typename T> bool Implements() const { return false; }
+	template <typename T> T* CreateDefaultSubobject(const wchar_t*) { return nullptr; }
+};
 
 enum class ESlateVisibility : uint8
 {

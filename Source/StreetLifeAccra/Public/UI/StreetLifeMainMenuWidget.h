@@ -103,6 +103,9 @@ protected:
 	UFUNCTION(BlueprintImplementableEvent, Category = "MainMenu|Animation")
 	void PlayTransitionToPanelAnim(int32 TargetPanelIndex);
 
+	UFUNCTION(BlueprintImplementableEvent, Category = "MainMenu|Animation")
+	void PlayMenuFadeOutAnim();
+
 	UFUNCTION()
 	void HandleExitConfirmed();
 

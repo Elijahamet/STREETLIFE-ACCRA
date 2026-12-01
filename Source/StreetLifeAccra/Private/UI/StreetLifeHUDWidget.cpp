@@ -12,8 +12,17 @@ void UStreetLifeHUDWidget::NativeConstruct()
 	Super::NativeConstruct();
 
 	CachedHours = 14;
-	CachedMinutes = 35;
+	CachedMinutes = 20;
 	TimeAccumulator = 0.0f;
+	TargetHealthPct = 1.0f;
+	DisplayedHealthPct = 1.0f;
+	TargetStaminaPct = 1.0f;
+	DisplayedStaminaPct = 1.0f;
+	TargetMoneyValue = 420.0f;
+	DisplayedMoneyValue = 420.0f;
+	bVitalsAnimating = false;
+	bMoneyAnimating = false;
+	ActiveMissionWorldLocation = FVector::ZeroVector;
 	SetInGameTime(CachedHours, CachedMinutes);
 
 	// Connect to GameInstance
@@ -54,6 +63,48 @@ void UStreetLifeHUDWidget::NativeTick(const FGeometry& MyGeometry, float InDelta
 {
 	Super::NativeTick(MyGeometry, InDeltaTime);
 
+	// Smooth Health & Stamina bar interpolation (no work when converged)
+	if (bVitalsAnimating)
+	{
+		DisplayedHealthPct = FMath::FInterpTo(DisplayedHealthPct, TargetHealthPct, InDeltaTime, 8.0f);
+		DisplayedStaminaPct = FMath::FInterpTo(DisplayedStaminaPct, TargetStaminaPct, InDeltaTime, 10.0f);
+
+		if (Bar_Health)
+		{
+			Bar_Health->SetPercent(DisplayedHealthPct);
+		}
+		if (Bar_Stamina)
+		{
+			Bar_Stamina->SetPercent(DisplayedStaminaPct);
+		}
+
+		if (FMath::Abs(DisplayedHealthPct - TargetHealthPct) < 0.002f && FMath::Abs(DisplayedStaminaPct - TargetStaminaPct) < 0.002f)
+		{
+			DisplayedHealthPct = TargetHealthPct;
+			DisplayedStaminaPct = TargetStaminaPct;
+			if (Bar_Health) Bar_Health->SetPercent(DisplayedHealthPct);
+			if (Bar_Stamina) Bar_Stamina->SetPercent(DisplayedStaminaPct);
+			bVitalsAnimating = false;
+		}
+	}
+
+	// Smooth rolling Money counter interpolation
+	if (bMoneyAnimating && Text_Money)
+	{
+		DisplayedMoneyValue = FMath::FInterpTo(DisplayedMoneyValue, TargetMoneyValue, InDeltaTime, 9.0f);
+		const int32 RoundedMoney = FMath::RoundToInt(DisplayedMoneyValue);
+		FString MoneyStr = FString::Printf(TEXT("GHS %s"), *FText::AsNumber(RoundedMoney).ToString());
+		Text_Money->SetText(FText::FromString(MoneyStr));
+
+		if (FMath::Abs(DisplayedMoneyValue - TargetMoneyValue) < 0.5f)
+		{
+			DisplayedMoneyValue = TargetMoneyValue;
+			bMoneyAnimating = false;
+			FString FinalStr = FString::Printf(TEXT("GHS %s"), *FText::AsNumber(FMath::RoundToInt(TargetMoneyValue)).ToString());
+			Text_Money->SetText(FText::FromString(FinalStr));
+		}
+	}
+
 	// In-game time progression (1 real second = 20 in-game seconds)
 	TimeAccumulator += InDeltaTime;
 	if (TimeAccumulator >= 3.0f)
@@ -70,10 +121,10 @@ void UStreetLifeHUDWidget::NativeTick(const FGeometry& MyGeometry, float InDelta
 
 	// Update Minimap rotation from Player Pawn Yaw
 	APawn* OwningPawn = GetOwningPlayerPawn();
-	if (OwningPawn && Img_PlayerBlip)
+	if (OwningPawn)
 	{
-		float Yaw = OwningPawn->GetActorRotation().Yaw;
-		Img_PlayerBlip->SetRenderTransformAngle(Yaw);
+		const float Yaw = OwningPawn->GetActorRotation().Yaw;
+		UpdateMinimapOrientation(Yaw, FVector2D(OwningPawn->GetActorLocation().X, OwningPawn->GetActorLocation().Y));
 	}
 }
 
@@ -88,11 +139,9 @@ void UStreetLifeHUDWidget::SetInGameTime(int32 Hours, int32 Minutes)
 
 void UStreetLifeHUDWidget::UpdateMoneyDisplay(int32 NewAmount)
 {
-	if (Text_Money)
-	{
-		FString MoneyStr = FString::Printf(TEXT("GH₵ %s"), *FText::AsNumber(NewAmount).ToString());
-		Text_Money->SetText(FText::FromString(MoneyStr));
-	}
+	TargetMoneyValue = (float)NewAmount;
+	bMoneyAnimating = true;
+	PlayMoneyUpdateAnim();
 }
 
 void UStreetLifeHUDWidget::UpdateDistrictDisplay(const FText& DistrictName)
@@ -105,16 +154,11 @@ void UStreetLifeHUDWidget::UpdateDistrictDisplay(const FText& DistrictName)
 
 void UStreetLifeHUDWidget::UpdateHealthStamina(float HealthPercent, float StaminaPercent)
 {
-	if (Bar_Health)
-	{
-		Bar_Health->SetPercent(FMath::Clamp(HealthPercent, 0.0f, 1.0f));
-	}
-	if (Bar_Stamina)
-	{
-		Bar_Stamina->SetPercent(FMath::Clamp(StaminaPercent, 0.0f, 1.0f));
-	}
+	TargetHealthPct = FMath::Clamp(HealthPercent, 0.0f, 1.0f);
+	TargetStaminaPct = FMath::Clamp(StaminaPercent, 0.0f, 1.0f);
+	bVitalsAnimating = true;
 
-	if (HealthPercent < 0.25f)
+	if (TargetHealthPct < 0.25f)
 	{
 		OnLowHealthWarning(true);
 	}
@@ -176,6 +220,11 @@ void UStreetLifeHUDWidget::UpdateActiveMission(const FStreetLifeMissionData& Mis
 		MissionTrackerContainer->SetVisibility(ESlateVisibility::Visible);
 	}
 
+	if (MissionData.Objectives.Num() > 0)
+	{
+		ActiveMissionWorldLocation = MissionData.Objectives[0].WorldTargetLocation;
+	}
+
 	if (Text_MissionTitle)
 	{
 		Text_MissionTitle->SetText(MissionData.Title);
@@ -231,6 +280,7 @@ void UStreetLifeHUDWidget::SetInteractionPrompt(const FText& PromptText)
 	if (InteractionPromptContainer)
 	{
 		InteractionPromptContainer->SetVisibility(ESlateVisibility::Visible);
+		PlayInteractionPromptAnim(true);
 	}
 
 	if (Text_InteractionAction)
@@ -243,6 +293,7 @@ void UStreetLifeHUDWidget::HideInteractionPrompt()
 {
 	if (InteractionPromptContainer)
 	{
+		PlayInteractionPromptAnim(false);
 		InteractionPromptContainer->SetVisibility(ESlateVisibility::Collapsed);
 	}
 }
@@ -252,6 +303,14 @@ void UStreetLifeHUDWidget::UpdateMinimapOrientation(float PlayerYawAngle, const 
 	if (Img_PlayerBlip)
 	{
 		Img_PlayerBlip->SetRenderTransformAngle(PlayerYawAngle);
+	}
+
+	// Update waypoint distance & minimap relative blip offset if mission target exists
+	if (!ActiveMissionWorldLocation.IsZero())
+	{
+		const FVector2D Target2D(ActiveMissionWorldLocation.X, ActiveMissionWorldLocation.Y);
+		const float DistUnits = (Target2D - PlayerWorldLocation).Size();
+		UpdateWaypointDistance(DistUnits * 0.01f); // 100 UE units = 1 meter
 	}
 }
 

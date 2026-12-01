@@ -8,6 +8,10 @@ void UStreetLifeDialogueWidget::NativeConstruct()
 {
 	Super::NativeConstruct();
 
+	RevealedCharCount = 0;
+	TypewriterAccumulator = 0.0f;
+	bIsRevealingText = false;
+
 	if (Btn_Continue)
 	{
 		Btn_Continue->OnClicked.AddDynamic(this, &UStreetLifeDialogueWidget::HandleContinueClicked);
@@ -15,6 +19,43 @@ void UStreetLifeDialogueWidget::NativeConstruct()
 	if (Btn_ExitDialogue)
 	{
 		Btn_ExitDialogue->OnClicked.AddDynamic(this, &UStreetLifeDialogueWidget::EndDialogue);
+	}
+
+	PlayDialogueOpenAnim();
+}
+
+void UStreetLifeDialogueWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
+{
+	Super::NativeTick(MyGeometry, InDeltaTime);
+
+	if (!bIsRevealingText || !Text_DialogueContent)
+	{
+		return;
+	}
+
+	// Reveal ~45 characters per second for smooth readable AAA pacing
+	TypewriterAccumulator += InDeltaTime * 45.0f;
+	if (TypewriterAccumulator >= 1.0f)
+	{
+		const int32 Step = (int32)TypewriterAccumulator;
+		TypewriterAccumulator -= (float)Step;
+		RevealedCharCount = FMath::Clamp(RevealedCharCount + Step, 0, FullDialogueString.Len());
+		Text_DialogueContent->SetText(FText::FromString(FullDialogueString.Left(RevealedCharCount)));
+
+		if (RevealedCharCount >= FullDialogueString.Len())
+		{
+			bIsRevealingText = false;
+		}
+	}
+}
+
+void UStreetLifeDialogueWidget::SkipTypewriterReveal()
+{
+	if (bIsRevealingText && Text_DialogueContent)
+	{
+		RevealedCharCount = FullDialogueString.Len();
+		Text_DialogueContent->SetText(FText::FromString(FullDialogueString));
+		bIsRevealingText = false;
 	}
 }
 
@@ -29,7 +70,11 @@ void UStreetLifeDialogueWidget::DisplayNode(const FStreetLifeDialogueNode& Node)
 
 	if (Text_DialogueContent)
 	{
-		Text_DialogueContent->SetText(Node.DialogueText);
+		FullDialogueString = Node.DialogueText.ToString();
+		RevealedCharCount = 0;
+		TypewriterAccumulator = 0.0f;
+		bIsRevealingText = !FullDialogueString.IsEmpty();
+		Text_DialogueContent->SetText(FText::GetEmpty());
 	}
 
 	if (ChoicesContainer)
@@ -65,6 +110,12 @@ void UStreetLifeDialogueWidget::HandleChoiceClicked(FName TargetChoiceID)
 
 void UStreetLifeDialogueWidget::HandleContinueClicked()
 {
+	if (bIsRevealingText)
+	{
+		SkipTypewriterReveal();
+		return;
+	}
+
 	if (CurrentNode.Choices.Num() > 0)
 	{
 		HandleChoiceClicked(CurrentNode.Choices[0].ChoiceID);
@@ -77,6 +128,8 @@ void UStreetLifeDialogueWidget::HandleContinueClicked()
 
 void UStreetLifeDialogueWidget::EndDialogue()
 {
+	bIsRevealingText = false;
+	PlayDialogueCloseAnim();
 	OnDialogueEnded.Broadcast();
 	RemoveFromParent();
 }

@@ -5,4 +5,6 @@ class UInputComponent {
 public:
     template <typename UserClass, typename FuncPtr>
     void BindAction(const char*, EInputEvent, UserClass*, FuncPtr) {}
+    template <typename UserClass, typename FuncPtr>
+    void BindAxis(const char*, UserClass*, FuncPtr) {}
 };

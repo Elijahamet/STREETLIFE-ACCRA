@@ -134,6 +134,24 @@ void UStreetLifeNotificationWidget::ShowNextNotification()
 		NotificationBanner->SetBrushColor(FLinearColor(0.07f, 0.08f, 0.09f, 0.95f));
 	}
 
+	UStreetLifeGameInstance* GI = Cast<UStreetLifeGameInstance>(GetGameInstance());
+	if (GI)
+	{
+		USoundBase* Cue = Sound_NotifyInfo;
+		if (CurrentNote.Type == EStreetLifeNotificationType::MissionCompleted || CurrentNote.Type == EStreetLifeNotificationType::MoneyReceived)
+		{
+			Cue = Sound_NotifySuccess ? Sound_NotifySuccess : Sound_NotifyInfo;
+		}
+		else if (CurrentNote.Type == EStreetLifeNotificationType::GeneralWarning)
+		{
+			Cue = Sound_NotifyWarning ? Sound_NotifyWarning : Sound_NotifyInfo;
+		}
+		if (Cue)
+		{
+			GI->PlayUISound(Cue);
+		}
+	}
+
 	PlayNotificationInAnim();
 }
 

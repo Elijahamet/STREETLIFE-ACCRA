@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
+#include "Sound/SoundBase.h"
 #include "StreetLifePauseMenuWidget.generated.h"
 
 class UButton;
@@ -82,6 +83,21 @@ protected:
 
 	UPROPERTY(EditDefaultsOnly, Category = "PauseMenu|Classes")
 	TSubclassOf<UStreetLifeSettingsWidget> SettingsWidgetClass;
+
+	UPROPERTY(EditDefaultsOnly, Category = "PauseMenu|Audio")
+	TObjectPtr<USoundBase> Sound_Open;
+
+	UPROPERTY(EditDefaultsOnly, Category = "PauseMenu|Audio")
+	TObjectPtr<USoundBase> Sound_Select;
+
+	UPROPERTY(EditDefaultsOnly, Category = "PauseMenu|Audio")
+	TObjectPtr<USoundBase> Sound_Close;
+
+	UFUNCTION(BlueprintImplementableEvent, Category = "PauseMenu|Animation")
+	void PlayPauseOpenAnim();
+
+	UFUNCTION(BlueprintImplementableEvent, Category = "PauseMenu|Animation")
+	void PlayPauseCloseAnim();
 
 	UFUNCTION()
 	void HandleReturnToMainMenuConfirmed();

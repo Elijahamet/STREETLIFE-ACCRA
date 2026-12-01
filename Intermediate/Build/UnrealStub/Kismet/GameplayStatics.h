@@ -10,5 +10,6 @@ namespace UGameplayStatics {
     inline bool DoesSaveGameExist(const FString&, int32) { return true; }
     inline void SetGamePaused(UWorld*, bool) {}
     inline void OpenLevel(UWorld*, FName) {}
-    inline void PlaySound2D(UWorld*, USoundBase*) {}
+    inline void PlaySound2D(const void*, USoundBase*) {}
+    inline void PlaySoundAtLocation(const void*, USoundBase*, const FVector&) {}
 }

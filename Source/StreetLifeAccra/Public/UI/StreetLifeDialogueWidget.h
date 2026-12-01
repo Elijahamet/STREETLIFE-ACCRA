@@ -20,9 +20,13 @@ class STREETLIFEACCRA_API UStreetLifeDialogueWidget : public UUserWidget
 
 public:
 	virtual void NativeConstruct() override;
+	virtual void NativeTick(const FGeometry& MyGeometry, float InDeltaTime) override;
 
 	UFUNCTION(BlueprintCallable, Category = "Dialogue")
 	void DisplayNode(const FStreetLifeDialogueNode& Node);
+
+	UFUNCTION(BlueprintCallable, Category = "Dialogue")
+	void SkipTypewriterReveal();
 
 	UFUNCTION(BlueprintCallable, Category = "Dialogue")
 	void EndDialogue();
@@ -52,7 +56,17 @@ protected:
 	UPROPERTY(meta = (BindWidgetOptional))
 	TObjectPtr<UButton> Btn_ExitDialogue;
 
+	UFUNCTION(BlueprintImplementableEvent, Category = "Dialogue|Animation")
+	void PlayDialogueOpenAnim();
+
+	UFUNCTION(BlueprintImplementableEvent, Category = "Dialogue|Animation")
+	void PlayDialogueCloseAnim();
+
 	FStreetLifeDialogueNode CurrentNode;
+	FString FullDialogueString;
+	int32 RevealedCharCount;
+	float TypewriterAccumulator;
+	bool bIsRevealingText;
 
 	UFUNCTION()
 	void HandleChoiceClicked(FName TargetChoiceID);

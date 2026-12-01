@@ -47,10 +47,97 @@ public:
 
     "GameFramework/Pawn.h": """#pragma once
 #include "CoreMinimal.h"
-class APawn {
+class AController;
+class UInputComponent;
+class APawn : public AActor {
 public:
-    FRotator GetActorRotation() const { return FRotator(); }
+    virtual void SetupPlayerInputComponent(UInputComponent*) {}
+    void AddMovementInput(const FVector&, float = 1.0f) {}
+    void AddControllerYawInput(float) {}
+    void AddControllerPitchInput(float) {}
+    FVector GetVelocity() const { return FVector(); }
+    AController* GetController() const { return nullptr; }
+    AController* Controller = nullptr;
+    bool bUseControllerRotationPitch = false;
+    bool bUseControllerRotationYaw = false;
+    bool bUseControllerRotationRoll = false;
 };
+""",
+
+    "GameFramework/Character.h": """#pragma once
+#include "CoreMinimal.h"
+#include "GameFramework/Pawn.h"
+class UCharacterMovementComponent;
+class AController;
+class ACharacter : public APawn {
+public:
+    virtual void Landed(const FHitResult&) {}
+    virtual float TakeDamage(float, struct FDamageEvent const&, AController*, AActor*) { return 0.0f; }
+    void Jump() {}
+    UCharacterMovementComponent* GetCharacterMovement() const { return nullptr; }
+};
+""",
+
+    "GameFramework/CharacterMovementComponent.h": """#pragma once
+#include "CoreMinimal.h"
+class UCharacterMovementComponent {
+public:
+    bool bOrientRotationToMovement = true;
+    FRotator RotationRate;
+    float MaxWalkSpeed = 460.0f;
+    float JumpZVelocity = 540.0f;
+    float AirControl = 0.35f;
+    float GroundFriction = 8.0f;
+    float BrakingDecelerationWalking = 1800.0f;
+    bool IsFalling() const { return false; }
+    FVector GetCurrentAcceleration() const { return FVector(); }
+};
+""",
+
+    "GameFramework/SpringArmComponent.h": """#pragma once
+#include "CoreMinimal.h"
+class USpringArmComponent {
+public:
+    void SetupAttachment(void*) {}
+    float TargetArmLength = 300.0f;
+    FVector SocketOffset;
+    bool bUsePawnControlRotation = true;
+    bool bDoCollisionTest = true;
+    bool bEnableCameraLag = true;
+    float CameraLagSpeed = 9.0f;
+    bool bEnableCameraRotationLag = true;
+    float CameraRotationLagSpeed = 12.0f;
+};
+""",
+
+    "Camera/CameraComponent.h": """#pragma once
+#include "CoreMinimal.h"
+class UCameraComponent {
+public:
+    void SetupAttachment(void*) {}
+    bool bUsePawnControlRotation = false;
+    float FieldOfView = 88.0f;
+    void SetFieldOfView(float F) { FieldOfView = F; }
+    FVector GetComponentLocation() const { return FVector(); }
+    FVector GetForwardVector() const { return FVector(1,0,0); }
+};
+""",
+
+    "Components/AudioComponent.h": """#pragma once
+#include "CoreMinimal.h"
+class USoundBase;
+class UAudioComponent {
+public:
+    void SetSound(USoundBase*) {}
+    void Play(float = 0.0f) {}
+    void Stop() {}
+    void SetPitchMultiplier(float) {}
+};
+""",
+
+    "UObject/Interface.h": """#pragma once
+#include "CoreMinimal.h"
+class UInterface {};
 """,
 
     "GameFramework/PlayerController.h": """#pragma once
@@ -67,7 +154,12 @@ struct FInputModeGameAndUI {
 };
 enum class EMouseLockMode { DoNotLock };
 
-class APlayerController {
+class AController {
+public:
+    FRotator GetControlRotation() const { return FRotator(); }
+};
+
+class APlayerController : public AController {
 public:
     virtual void BeginPlay() {}
     virtual void SetupInputComponent() {}
@@ -75,6 +167,8 @@ public:
     void SetInputMode(const FInputModeGameAndUI&) {}
     APawn* GetPawn() const { return nullptr; }
     UWorld* GetWorld() const { return nullptr; }
+    void Possess(APawn*) {}
+    void SetViewTargetWithBlend(AActor*, float = 0.0f) {}
     bool bShowMouseCursor = false;
     UInputComponent* InputComponent = nullptr;
 };
@@ -87,6 +181,7 @@ class AGameModeBase {
 public:
     virtual void BeginPlay() {}
     void* PlayerControllerClass = nullptr;
+    void* DefaultPawnClass = nullptr;
 };
 """,
 
@@ -117,7 +212,10 @@ extern UEngine* GEngine;
 
     "Engine/World.h": """#pragma once
 #include "CoreMinimal.h"
-class UWorld {};
+class UWorld {
+public:
+    bool LineTraceSingleByChannel(FHitResult&, const FVector&, const FVector&, ECollisionChannel, const FCollisionQueryParams&) { return false; }
+};
 """,
 
     "Input/Reply.h": """#pragma once
@@ -311,6 +409,8 @@ class UInputComponent {
 public:
     template <typename UserClass, typename FuncPtr>
     void BindAction(const char*, EInputEvent, UserClass*, FuncPtr) {}
+    template <typename UserClass, typename FuncPtr>
+    void BindAxis(const char*, UserClass*, FuncPtr) {}
 };
 """,
 
@@ -326,7 +426,8 @@ namespace UGameplayStatics {
     inline bool DoesSaveGameExist(const FString&, int32) { return true; }
     inline void SetGamePaused(UWorld*, bool) {}
     inline void OpenLevel(UWorld*, FName) {}
-    inline void PlaySound2D(UWorld*, USoundBase*) {}
+    inline void PlaySound2D(const void*, USoundBase*) {}
+    inline void PlaySoundAtLocation(const void*, USoundBase*, const FVector&) {}
 }
 """,
 
@@ -355,6 +456,11 @@ HEADERS = [
     "StreetLifeGameInstance",
     "StreetLifeGameMode",
     "StreetLifePlayerController",
+    "StreetLifeGameplayTypes",
+    "StreetLifeInteractableInterface",
+    "StreetLifeCharacter",
+    "StreetLifeVehiclePawn",
+    "StreetLifeWorldAtmosphere",
     "StreetLifeMainMenuWidget",
     "StreetLifeNewGameWidget",
     "StreetLifeCharacterCreationWidget",
@@ -380,12 +486,14 @@ source_dir = os.path.join(ROOT_DIR, "Source", "StreetLifeAccra")
 public_dir = os.path.join(source_dir, "Public")
 private_dir = os.path.join(source_dir, "Private")
 ui_public = os.path.join(public_dir, "UI")
+gameplay_public = os.path.join(public_dir, "Gameplay")
 ui_private = os.path.join(private_dir, "UI")
 
 include_flags = [
     f"-I{source_dir}",
     f"-I{public_dir}",
     f"-I{ui_public}",
+    f"-I{gameplay_public}",
     f"-I{STUB_DIR}",
     "-std=c++20",
     "-DSTREETLIFEACCRA_API=",
@@ -418,6 +526,7 @@ clangd_config = f"""CompileFlags:
     - -I{source_dir.replace('\\\\', '/')}
     - -I{public_dir.replace('\\\\', '/')}
     - -I{ui_public.replace('\\\\', '/')}
+    - -I{gameplay_public.replace('\\\\', '/')}
     - -I{STUB_DIR.replace('\\\\', '/')}
     - -std=c++20
     - -DSTREETLIFEACCRA_API=

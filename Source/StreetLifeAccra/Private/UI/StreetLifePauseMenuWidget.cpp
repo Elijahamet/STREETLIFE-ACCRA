@@ -29,14 +29,27 @@ void UStreetLifePauseMenuWidget::NativeConstruct()
 		}
 		if (Text_PlayerWallet)
 		{
-			FString WalletStr = FString::Printf(TEXT("GH₵ %s"), *FText::AsNumber(GI->GetPlayerMoney()).ToString());
+			FString WalletStr = FString::Printf(TEXT("GHS %s"), *FText::AsNumber(GI->GetPlayerMoney()).ToString());
 			Text_PlayerWallet->SetText(FText::FromString(WalletStr));
 		}
+		if (Sound_Open)
+		{
+			GI->PlayUISound(Sound_Open);
+		}
 	}
+
+	PlayPauseOpenAnim();
 }
 
 void UStreetLifePauseMenuWidget::OnResumeClicked()
 {
+	UStreetLifeGameInstance* GI = Cast<UStreetLifeGameInstance>(GetGameInstance());
+	if (GI && Sound_Close)
+	{
+		GI->PlayUISound(Sound_Close);
+	}
+	PlayPauseCloseAnim();
+
 	AStreetLifePlayerController* PC = Cast<AStreetLifePlayerController>(GetOwningPlayer());
 	if (PC)
 	{

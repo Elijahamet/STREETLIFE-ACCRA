@@ -181,8 +181,25 @@ protected:
 	UFUNCTION(BlueprintImplementableEvent, Category = "HUD|FX")
 	void OnLowHealthWarning(bool bIsCritical);
 
+	UFUNCTION(BlueprintImplementableEvent, Category = "HUD|Animation")
+	void PlayMoneyUpdateAnim();
+
+	UFUNCTION(BlueprintImplementableEvent, Category = "HUD|Animation")
+	void PlayInteractionPromptAnim(bool bVisible);
+
 private:
 	int32 CachedHours;
 	int32 CachedMinutes;
 	float TimeAccumulator;
+
+	// Smooth interpolated UI state (active only while values converge)
+	float TargetHealthPct;
+	float DisplayedHealthPct;
+	float TargetStaminaPct;
+	float DisplayedStaminaPct;
+	float TargetMoneyValue;
+	float DisplayedMoneyValue;
+	bool bVitalsAnimating;
+	bool bMoneyAnimating;
+	FVector ActiveMissionWorldLocation;
 };

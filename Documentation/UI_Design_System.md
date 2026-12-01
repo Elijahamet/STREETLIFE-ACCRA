@@ -27,6 +27,9 @@
 | Token Name | Hex Code | Linear RGBA (UE5 FLinearColor) | Usage |
 | :--- | :--- | :--- | :--- |
 | `SL_Color_VoidBlack` | `#08090B` | `(0.003, 0.003, 0.004, 1.0)` | Deepest backdrop, full-screen underlays |
+| `SL_Color_StudioGunmetal` | `#2F343A` | `(0.028, 0.034, 0.042, 1.0)` | Upper studio cockpit gradient backdrop |
+| `SL_Color_GlassViewport` | `#0D1014` | `(0.005, 0.007, 0.010, 0.94)` | Rounded central obsidian glass viewport |
+| `SL_Color_GlassPill` | `#2A3038` | `(0.023, 0.029, 0.039, 0.85)` | Active mode pill (`NORMAL`) & gear selector (`P R N D`) |
 | `SL_Color_CharcoalPanel` | `#121418` | `(0.009, 0.011, 0.015, 0.92)`| Standard widget panel & card backing |
 | `SL_Color_SurfaceCard` | `#1B1E24` | `(0.018, 0.022, 0.030, 0.85)`| Elevated cards, inventory slots, list items |
 | `SL_Color_BorderSlate` | `#2D323E` | `(0.045, 0.052, 0.068, 1.0)` | 1px clean container dividers & frames |

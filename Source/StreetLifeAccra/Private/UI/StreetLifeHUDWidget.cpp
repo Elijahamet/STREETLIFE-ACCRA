@@ -45,6 +45,7 @@ void UStreetLifeHUDWidget::NativeConstruct()
 	// Default state
 	UpdateHealthStamina(1.0f, 1.0f);
 	UpdateVehicleTelemetry(false, 0.0f, 0.85f);
+	UpdateCockpitTelemetry(FText::FromString(TEXT("NORMAL")), TEXT("D"), 13638.0f, FText::FromString(TEXT("OSU / OXFORD ST")), 2.4f);
 	HideInteractionPrompt();
 }
 
@@ -138,6 +139,32 @@ void UStreetLifeHUDWidget::UpdateVehicleTelemetry(bool bIsDriving, float SpeedKm
 	if (Bar_VehicleFuel && bIsDriving)
 	{
 		Bar_VehicleFuel->SetPercent(FMath::Clamp(FuelPercent, 0.0f, 1.0f));
+	}
+}
+
+void UStreetLifeHUDWidget::UpdateCockpitTelemetry(const FText& DriveModeLabel, const FString& GearCode, float OdometerKm, const FText& NavDestination, float NavDistanceKm)
+{
+	if (Text_DriveMode)
+	{
+		Text_DriveMode->SetText(DriveModeLabel);
+	}
+	if (Text_GearIndicator)
+	{
+		Text_GearIndicator->SetText(FText::FromString(GearCode));
+	}
+	if (Text_Odometer)
+	{
+		FString OdoStr = FString::Printf(TEXT("ODO %d KM"), FMath::RoundToInt(OdometerKm));
+		Text_Odometer->SetText(FText::FromString(OdoStr));
+	}
+	if (Text_NavDestination)
+	{
+		Text_NavDestination->SetText(NavDestination);
+	}
+	if (Text_NavDistance)
+	{
+		FString DistStr = FString::Printf(TEXT("%.1f km"), NavDistanceKm);
+		Text_NavDistance->SetText(FText::FromString(DistStr));
 	}
 }
 

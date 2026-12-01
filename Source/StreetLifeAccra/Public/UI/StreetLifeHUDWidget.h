@@ -41,6 +41,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "HUD")
 	void UpdateVehicleTelemetry(bool bIsDriving, float SpeedKmh, float FuelPercent);
 
+	// Cockpit Glass Telemetry Updates (Mode pill, P/R/N/D gear, Odometer, Navigation target)
+	UFUNCTION(BlueprintCallable, Category = "HUD|Cockpit")
+	void UpdateCockpitTelemetry(const FText& DriveModeLabel, const FString& GearCode, float OdometerKm, const FText& NavDestination, float NavDistanceKm);
+
 	// Mission Tracker Updates
 	UFUNCTION(BlueprintCallable, Category = "HUD")
 	void UpdateActiveMission(const FStreetLifeMissionData& MissionData);
@@ -98,6 +102,22 @@ protected:
 
 	UPROPERTY(meta = (BindWidgetOptional))
 	TObjectPtr<UProgressBar> Bar_VehicleFuel;
+
+	// Sleek Obsidian Cockpit Optional Bindings
+	UPROPERTY(meta = (BindWidgetOptional))
+	TObjectPtr<UTextBlock> Text_DriveMode;
+
+	UPROPERTY(meta = (BindWidgetOptional))
+	TObjectPtr<UTextBlock> Text_GearIndicator;
+
+	UPROPERTY(meta = (BindWidgetOptional))
+	TObjectPtr<UTextBlock> Text_Odometer;
+
+	UPROPERTY(meta = (BindWidgetOptional))
+	TObjectPtr<UTextBlock> Text_NavDestination;
+
+	UPROPERTY(meta = (BindWidgetOptional))
+	TObjectPtr<UTextBlock> Text_NavDistance;
 
 	// Mission Objective Area
 	UPROPERTY(meta = (BindWidgetOptional))

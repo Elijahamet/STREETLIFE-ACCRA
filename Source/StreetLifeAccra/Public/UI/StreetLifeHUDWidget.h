@@ -63,6 +63,13 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "HUD|Minimap")
 	void UpdateMinimapOrientation(float PlayerYawAngle, const FVector2D& PlayerWorldLocation);
 
+	// Quick-Access Hotbar & Diagnostics Readout
+	UFUNCTION(BlueprintCallable, Category = "HUD|Hotbar")
+	void SelectHotbarSlot(int32 SlotIndex);
+
+	UFUNCTION(BlueprintCallable, Category = "HUD|Diagnostics")
+	void UpdateFPSDisplay(int32 CurrentFPS);
+
 protected:
 	// Top Right Widgets
 	UPROPERTY(meta = (BindWidget))
@@ -118,6 +125,34 @@ protected:
 
 	UPROPERTY(meta = (BindWidgetOptional))
 	TObjectPtr<UTextBlock> Text_NavDistance;
+
+	// Quick-Access 6-Slot Hotbar & Center Reticle / FPS
+	UPROPERTY(meta = (BindWidgetOptional))
+	TObjectPtr<UWidget> HotbarContainer;
+
+	UPROPERTY(meta = (BindWidgetOptional))
+	TObjectPtr<UBorder> HotbarSlot_1;
+
+	UPROPERTY(meta = (BindWidgetOptional))
+	TObjectPtr<UBorder> HotbarSlot_2;
+
+	UPROPERTY(meta = (BindWidgetOptional))
+	TObjectPtr<UBorder> HotbarSlot_3;
+
+	UPROPERTY(meta = (BindWidgetOptional))
+	TObjectPtr<UBorder> HotbarSlot_4;
+
+	UPROPERTY(meta = (BindWidgetOptional))
+	TObjectPtr<UBorder> HotbarSlot_5;
+
+	UPROPERTY(meta = (BindWidgetOptional))
+	TObjectPtr<UBorder> HotbarSlot_6;
+
+	UPROPERTY(meta = (BindWidgetOptional))
+	TObjectPtr<UTextBlock> Text_FPS;
+
+	UPROPERTY(meta = (BindWidgetOptional))
+	TObjectPtr<UImage> Img_Crosshair;
 
 	// Mission Objective Area
 	UPROPERTY(meta = (BindWidgetOptional))

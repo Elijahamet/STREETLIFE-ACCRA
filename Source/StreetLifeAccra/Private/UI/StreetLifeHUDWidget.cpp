@@ -2,6 +2,7 @@
 #include "Components/TextBlock.h"
 #include "Components/ProgressBar.h"
 #include "Components/Image.h"
+#include "Components/Border.h"
 #include "GameFramework/Pawn.h"
 #include "StreetLifeGameInstance.h"
 #include "StreetLifePlayerController.h"
@@ -251,5 +252,37 @@ void UStreetLifeHUDWidget::UpdateMinimapOrientation(float PlayerYawAngle, const 
 	if (Img_PlayerBlip)
 	{
 		Img_PlayerBlip->SetRenderTransformAngle(PlayerYawAngle);
+	}
+}
+
+void UStreetLifeHUDWidget::SelectHotbarSlot(int32 SlotIndex)
+{
+	UBorder* Slots[6] = {
+		HotbarSlot_1,
+		HotbarSlot_2,
+		HotbarSlot_3,
+		HotbarSlot_4,
+		HotbarSlot_5,
+		HotbarSlot_6
+	};
+
+	const FLinearColor ActiveColor(0.898f, 0.663f, 0.235f, 0.95f);   // Warm Gold #E5A93C
+	const FLinearColor InactiveColor(0.071f, 0.078f, 0.094f, 0.85f); // Deep Charcoal #121418
+
+	for (int32 i = 0; i < 6; ++i)
+	{
+		if (Slots[i])
+		{
+			Slots[i]->SetBrushColor((i == SlotIndex) ? ActiveColor : InactiveColor);
+		}
+	}
+}
+
+void UStreetLifeHUDWidget::UpdateFPSDisplay(int32 CurrentFPS)
+{
+	if (Text_FPS)
+	{
+		FString FPSStr = FString::Printf(TEXT("FPS :%d"), FMath::Clamp(CurrentFPS, 0, 999));
+		Text_FPS->SetText(FText::FromString(FPSStr));
 	}
 }

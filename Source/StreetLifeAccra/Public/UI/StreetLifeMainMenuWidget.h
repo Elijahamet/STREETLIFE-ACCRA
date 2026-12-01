@@ -10,6 +10,7 @@ class UWidgetSwitcher;
 class UWidgetAnimation;
 class UStreetLifeConfirmationDialog;
 class UStreetLifeSettingsWidget;
+class UStreetLifeNewGameWidget;
 class UStreetLifeCharacterCreationWidget;
 
 UCLASS()
@@ -73,6 +74,9 @@ protected:
 	TObjectPtr<UWidgetSwitcher> SubPanelSwitcher;
 
 	// Sub-Widget Classes for Dynamic Panels
+	UPROPERTY(EditDefaultsOnly, Category = "MainMenu|SubWidgets")
+	TSubclassOf<UStreetLifeNewGameWidget> NewGameWidgetClass;
+
 	UPROPERTY(EditDefaultsOnly, Category = "MainMenu|SubWidgets")
 	TSubclassOf<UStreetLifeCharacterCreationWidget> CharacterCreationWidgetClass;
 

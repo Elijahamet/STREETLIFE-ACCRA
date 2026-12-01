@@ -356,6 +356,7 @@ HEADERS = [
     "StreetLifeGameMode",
     "StreetLifePlayerController",
     "StreetLifeMainMenuWidget",
+    "StreetLifeNewGameWidget",
     "StreetLifeCharacterCreationWidget",
     "StreetLifeHUDWidget",
     "StreetLifePauseMenuWidget",

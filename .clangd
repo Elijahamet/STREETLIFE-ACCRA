@@ -1,9 +1,9 @@
 CompileFlags:
   Add:
-    - -IC:\Users\Elijah\Desktop\game\STREETLIFE-ACCRA\Source\StreetLifeAccra
-    - -IC:\Users\Elijah\Desktop\game\STREETLIFE-ACCRA\Source\StreetLifeAccra\Public
-    - -IC:\Users\Elijah\Desktop\game\STREETLIFE-ACCRA\Source\StreetLifeAccra\Public\UI
-    - -IC:\Users\Elijah\Desktop\game\STREETLIFE-ACCRA\Intermediate\Build\UnrealStub
+    - -Ic:\Users\Elijah\Desktop\game\STREETLIFE-ACCRA\Source\StreetLifeAccra
+    - -Ic:\Users\Elijah\Desktop\game\STREETLIFE-ACCRA\Source\StreetLifeAccra\Public
+    - -Ic:\Users\Elijah\Desktop\game\STREETLIFE-ACCRA\Source\StreetLifeAccra\Public\UI
+    - -Ic:\Users\Elijah\Desktop\game\STREETLIFE-ACCRA\Intermediate\Build\UnrealStub
     - -std=c++20
     - -DSTREETLIFEACCRA_API=
     - -DUE_BUILD_DEVELOPMENT=1

@@ -5,6 +5,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "StreetLifeGameInstance.h"
+#include "UI/StreetLifeNewGameWidget.h"
 #include "UI/StreetLifeCharacterCreationWidget.h"
 #include "UI/StreetLifeSettingsWidget.h"
 #include "UI/StreetLifeConfirmationDialog.h"
@@ -39,6 +40,17 @@ void UStreetLifeMainMenuWidget::NativeDestruct()
 void UStreetLifeMainMenuWidget::OnNewGameClicked()
 {
 	PlaySoundSelect();
+
+	if (NewGameWidgetClass)
+	{
+		UStreetLifeNewGameWidget* NewGameWidget = CreateWidget<UStreetLifeNewGameWidget>(this, NewGameWidgetClass);
+		if (NewGameWidget)
+		{
+			NewGameWidget->AddToViewport(10);
+			NewGameWidget->OnBackToMainMenu.AddDynamic(this, &UStreetLifeMainMenuWidget::ReturnToMainButtons);
+			return;
+		}
+	}
 
 	if (CharacterCreationWidgetClass)
 	{

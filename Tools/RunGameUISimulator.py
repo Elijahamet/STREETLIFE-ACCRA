@@ -1,31 +1,35 @@
 """
-STREETLIFE: ACCRA - AAA Open-World Game UI Interactive Runtime Player
-Reflects the complete Unreal Engine 5 UMG 12-Widget Architecture:
-  WBP_MainMenu, WBP_NewGame, WBP_CharacterCreation, WBP_GameHUD, WBP_PauseMenu,
-  WBP_WorldMap, WBP_MissionScreen, WBP_Inventory, WBP_Settings,
-  WBP_Dialogue, WBP_Notification, WBP_ConfirmationDialog.
+STREETLIFE: ACCRA — AAA Open-World UI Simulator (1280x720 Blueprint Edition)
+Follows the exact visual design tokens, typography, and layout of all 10 UMG artboards:
+  01 Main Menu | 02 Character Creation | 03 HUD On Foot | 04 HUD Driving + Notifications
+  05 Pause Menu | 06 World Map | 07 Missions | 08 Inventory | 09 Settings | 10 Dialogue + Confirm
 """
 
-import math
 import time
-import random
 import tkinter as tk
-from tkinter import ttk, messagebox
+from tkinter import messagebox
 
-# --- AAA STREETLIFE: ACCRA VISUAL DESIGN SYSTEM ---
-C_BG = "#08090B"          # Deep charcoal near-black
-C_PANEL = "#121418"       # Primary dark glass backing
-C_CARD = "#1B1E24"        # Elevated card surface
-C_BORDER = "#2D323E"      # Crisp 1px slate border
-C_GOLD = "#E5A93C"        # Warm Accra gold accent
-C_GOLD_SOFT = "#F5C25D"   # Hover / highlight gold
-C_TEXT = "#F3F4F6"        # Crisp off-white text
-C_MUTED = "#9CA3AF"       # Muted grey secondary text
-C_RED = "#DC2626"         # Restrained red warning / health
-C_RED_LIGHT = "#EF4444"
-C_GREEN = "#10B981"       # Restrained emerald for GHS & success
-C_BLUE = "#38BDF8"        # Subtle hydration / waypoint accent
-C_AMBER = "#D97706"       # Subtle sustenance accent
+# --- DESIGN SYSTEM TOKENS (FROM BLUEPRINT ARTBOARDS) ---
+C_VOID = "#07070A"
+C_BASE = "#0B0B0E"
+C_PANEL = "#101015"
+C_CARD = "#141418"
+C_ACTIVE = "#1B1B20"
+C_GOLD_BG = "#241D12"
+C_BORDER = "#26262C"
+C_BORDER_HI = "#3A3A42"
+C_BTN_OUTLINE = "#4A4A52"
+
+C_GOLD = "#D4A24C"
+C_GOLD_BRIGHT = "#E9A64B"
+C_TEXT = "#F2EDE3"
+C_TEXT_SOFT = "#D9D4C8"
+C_MUTED = "#B9B4A8"
+C_SUBTLE = "#8F8A7F"
+C_DIM = "#6F6B62"
+C_GREEN = "#7DBE8E"
+C_RED = "#C0463A"
+C_BLUE = "#6FA8D8"
 
 
 def lerp_hex(c1, c2, t):
@@ -34,728 +38,787 @@ def lerp_hex(c1, c2, t):
     return f"#{int(r1+(r2-r1)*t):02x}{int(g1+(g2-g1)*t):02x}{int(b1+(b2-b1)*t):02x}"
 
 
-def draw_rounded_rect(canvas, x1, y1, x2, y2, r=10, **kwargs):
-    pts = [
-        x1 + r, y1, x2 - r, y1,
-        x2, y1, x2, y1 + r,
-        x2, y2 - r, x2, y2, x2 - r, y2,
-        x1 + r, y2, x1, y2, x1, y2 - r,
-        x1, y1 + r, x1, y1, x1 + r, y1,
-    ]
-    return canvas.create_polygon(pts, smooth=True, **kwargs)
-
-
 class StreetLifeApp(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title("STREETLIFE: ACCRA — Open-World UI Architecture (UE 5.4 UMG)")
-        self.geometry("1280x820")
-        self.minsize(1040, 700)
-        self.configure(bg=C_BG)
+        self.title("STREETLIFE: ACCRA — Game UI (UMG Blueprint)")
+        self.geometry("1280x764")
+        self.minsize(1100, 720)
+        self.configure(bg=C_BASE)
 
-        # Core GameState
-        self.current_screen = "hud"
+        # Shared Game State
+        self.current_screen = "main"
         self.is_paused = False
-        self.game_hours = 18
-        self.game_minutes = 35
-        self.last_minute_tick = time.time()
+        self.game_time = "14:20"
+        self.game_day = "DAY 3"
+        self.cash_ghs = 420.00
+        self.district = "OSU · OXFORD STREET"
+        self.health = 82
+        self.stamina = 64
+        self.speed_kmh = 62
+        self.gear = 3
+        self.fuel_pct = 28
 
-        self.player_money = 350
-        self.district = "OSU - OXFORD STREET"
-        self.hp = 92.0
-        self.armor = 100.0
-        self.stamina = 84.0
-        self.hydration = 72.0
-        self.energy = 64.0
+        # Character Creation State
+        self.char_name = "KWAME MENSAH"
+        self.body_type = "MALE"
+        self.skin_idx = 2
+        self.outfit_idx = 0
 
-        self.is_driving = False
-        self.speed_kmh = 0.0
-        self.fuel_pct = 78.0
-
-        self.player_yaw = 0.0
-        self.selected_hotbar = 0
-        self.near_interactable = True
-        self.interact_text = "Press [E] to Talk to Uncle Kwesi"
-
-        self.hotbar_items = [
-            ("1", "PHONE", "Tool"),
-            ("2", "WATER", "x4"),
-            ("3", "PARCEL", "Quest"),
-            ("4", "ID CARD", "Doc"),
-            ("5", "EMPTY", ""),
-            ("6", "EMPTY", ""),
-        ]
-
+        # Map / Missions / Inventory / Settings / Dialogue State
         self.map_zoom = 1.0
-        self.mission_filter = "ALL"
-        self.inv_category = "ALL"
+        self.selected_mission_idx = 0
+        self.mission_tab = "MAIN"
+        self.inv_cat = "PERSONAL"
+        self.selected_item_idx = 0
         self.settings_tab = "DISPLAY"
-        self.notifications = []
-        self.rain_drops = [(random.randint(0, 1280), random.randint(0, 760), random.randint(14, 28)) for _ in range(45)]
+        self.settings_state = {
+            "Resolution": "1920 × 1080",
+            "Window mode": "FULLSCREEN",
+            "VSync": True,
+            "Brightness": 55,
+            "Overall quality": "HIGH",
+            "Texture quality": "HIGH",
+            "Shadow quality": "MEDIUM",
+            "Anti-aliasing": "TSR",
+            "View distance": "FAR",
+            "Master volume": 80,
+            "Music volume": 60,
+            "Sound effects volume": 75,
+            "Dialogue volume": 90,
+            "Mouse sensitivity": 45,
+            "Camera sensitivity": 50,
+            "Invert camera Y": False,
+            "Subtitles": True,
+        }
+        self.show_confirm_dialog = False
 
-        self.create_top_strip()
-        self.container = tk.Frame(self, bg=C_BG)
-        self.container.pack(fill=tk.BOTH, expand=True)
+        self._build_top_switcher()
+        self.stage = tk.Frame(self, bg=C_BASE)
+        self.stage.pack(fill=tk.BOTH, expand=True)
 
-        self.bind("<Escape>", lambda e: self.toggle_pause())
-        for idx in range(1, 7):
-            self.bind(str(idx), lambda e, s=idx - 1: self.select_hotbar(s))
-        self.bind("e", lambda e: self.trigger_interact())
-        self.bind("E", lambda e: self.trigger_interact())
-        self.bind("v", lambda e: self.toggle_driving())
-        self.bind("V", lambda e: self.toggle_driving())
+        self.bind("<Escape>", lambda e: self.on_escape())
+        self.switch_screen("main")
 
-        self.switch_screen("hud")
-        self.animate_loop()
-
-    def create_top_strip(self):
-        bar = tk.Frame(self, bg="#0B0C0F", height=42)
+    def _build_top_switcher(self):
+        bar = tk.Frame(self, bg="#050507", height=40)
         bar.pack(side=tk.TOP, fill=tk.X)
 
-        left = tk.Frame(bar, bg="#0B0C0F")
-        left.pack(side=tk.LEFT, padx=14, pady=6)
-        tk.Label(left, text="STREETLIFE: ACCRA", font=("Segoe UI", 10, "bold"), fg=C_GOLD, bg="#0B0C0F").pack(side=tk.LEFT)
-        tk.Label(left, text="  |  UE 5.4 UMG SYSTEM", font=("Segoe UI", 8), fg=C_MUTED, bg="#0B0C0F").pack(side=tk.LEFT)
+        tk.Label(bar, text="STREETLIFE: ACCRA  •  10 ARTBOARDS", font=("Segoe UI", 9, "bold"),
+                 fg=C_GOLD, bg="#050507").pack(side=tk.LEFT, padx=16)
 
-        nav = tk.Frame(bar, bg="#0B0C0F")
-        nav.pack(side=tk.RIGHT, padx=10)
-        screens = [
-            ("MAIN MENU", "main_menu"),
-            ("NEW GAME", "new_game"),
-            ("CHARACTER", "char_creation"),
-            ("GAME HUD", "hud"),
-            ("PAUSE", "pause"),
-            ("WORLD MAP", "map"),
-            ("MISSIONS", "missions"),
-            ("INVENTORY", "inventory"),
-            ("DIALOGUE", "dialogue"),
-            ("SETTINGS", "settings"),
+        nav = tk.Frame(bar, bg="#050507")
+        nav.pack(side=tk.RIGHT, padx=12)
+        tabs = [
+            ("01 MAIN", "main"),
+            ("02 CHARACTER", "char"),
+            ("03 HUD FOOT", "hud"),
+            ("04 HUD DRIVE", "driving"),
+            ("05 PAUSE", "pause"),
+            ("06 MAP", "map"),
+            ("07 MISSIONS", "missions"),
+            ("08 INVENTORY", "inventory"),
+            ("09 SETTINGS", "settings"),
+            ("10 DIALOGUE", "dialogue"),
         ]
-        self.nav_btns = {}
-        for label, key in screens:
-            b = tk.Button(
-                nav, text=label, font=("Segoe UI", 7, "bold"),
-                bg="#15181F", fg=C_MUTED, activeforeground=C_BG, activebackground=C_GOLD,
-                relief=tk.FLAT, padx=7, pady=3, cursor="hand2",
-                command=lambda k=key: self.switch_screen(k)
-            )
-            b.pack(side=tk.LEFT, padx=2, pady=5)
-            self.nav_btns[key] = b
+        self.tab_btns = {}
+        for lbl, key in tabs:
+            b = tk.Button(nav, text=lbl, font=("Segoe UI", 7, "bold"), bg="#121216", fg=C_MUTED,
+                          activebackground=C_GOLD, activeforeground=C_BASE, relief=tk.FLAT,
+                          padx=7, pady=3, cursor="hand2", command=lambda k=key: self.switch_screen(k))
+            b.pack(side=tk.LEFT, padx=2, pady=6)
+            self.tab_btns[key] = b
 
     def switch_screen(self, name):
         self.current_screen = name
         self.is_paused = (name == "pause")
-        for k, b in self.nav_btns.items():
-            if k == name:
-                b.configure(bg=C_GOLD, fg=C_BG)
-            else:
-                b.configure(bg="#15181F", fg=C_MUTED)
-
-        for ch in self.container.winfo_children():
+        for k, b in self.tab_btns.items():
+            b.configure(bg=C_GOLD if k == name else "#121216", fg=C_BASE if k == name else C_MUTED)
+        for ch in self.stage.winfo_children():
             ch.destroy()
 
-        dispatch = {
-            "main_menu": self.render_main_menu,
-            "new_game": self.render_new_game,
-            "char_creation": self.render_char_creation,
-            "hud": self.render_hud,
-            "pause": self.render_pause,
-            "map": self.render_map,
+        renderers = {
+            "main": self.render_main_menu,
+            "char": self.render_char_creation,
+            "hud": self.render_hud_foot,
+            "driving": self.render_hud_driving,
+            "pause": self.render_pause_menu,
+            "map": self.render_world_map,
             "missions": self.render_missions,
             "inventory": self.render_inventory,
-            "dialogue": self.render_dialogue,
             "settings": self.render_settings,
+            "dialogue": self.render_dialogue,
         }
-        dispatch.get(name, self.render_hud)(self.container)
+        renderers.get(name, self.render_main_menu)(self.stage)
 
-    def toggle_pause(self):
-        if self.current_screen == "hud":
+    def on_escape(self):
+        if self.current_screen in ("hud", "driving"):
             self.switch_screen("pause")
         elif self.current_screen == "pause":
             self.switch_screen("hud")
 
-    def toggle_driving(self):
-        self.is_driving = not self.is_driving
-        self.speed_kmh = 54.0 if self.is_driving else 0.0
-        self.interact_text = "Press [E] to Exit Vehicle" if self.is_driving else "Press [E] to Enter Vehicle"
-        if self.is_driving:
-            self.push_notification("VEHICLE", "Entered Accra Compact Sedan", C_GOLD)
-        else:
-            self.push_notification("ON FOOT", "Exited vehicle", C_MUTED)
-
-    def select_hotbar(self, idx):
-        self.selected_hotbar = idx
-        item = self.hotbar_items[idx][1]
-        if item == "WATER":
-            self.stamina = min(100.0, self.stamina + 25.0)
-            self.hydration = min(100.0, self.hydration + 20.0)
-            self.push_notification("ITEM USED", "Pure Water Sachet: +25% Stamina", C_GREEN)
-        elif item == "PHONE":
-            self.switch_screen("map")
-
-    def trigger_interact(self):
-        if self.current_screen != "hud" or not self.near_interactable:
-            return
-        if "Talk" in self.interact_text:
-            self.switch_screen("dialogue")
-        elif "Vehicle" in self.interact_text:
-            self.toggle_driving()
-        elif "Collect" in self.interact_text:
-            self.player_money += 150
-            self.push_notification("MONEY RECEIVED", "+GHS 150 Delivery Completed", C_GREEN)
-            self.near_interactable = False
-
-    def push_notification(self, title, msg, color=C_GOLD):
-        self.notifications.append((title, msg, color, time.time() + 3.5))
-
-    def paint_twilight_accra_scene(self, c, w, h):
-        # Stylized dusk sky gradient (warm amber horizon -> muted indigo zenith)
-        bands = 18
+    def paint_band_grad(self, c, w, h, stops):
+        bands = 24
         for i in range(bands):
             t = i / (bands - 1)
-            if t < 0.35:
-                col = lerp_hex("#121521", "#33293A", t / 0.35)
-            elif t < 0.62:
-                col = lerp_hex("#33293A", "#7A4C47", (t - 0.35) / 0.27)
-            else:
-                col = lerp_hex("#1B1917", "#0D0E10", (t - 0.62) / 0.38)
-            y1 = int(h * (i / bands))
-            y2 = int(h * ((i + 1) / bands)) + 1
-            c.create_rectangle(0, y1, w, y2, fill=col, outline="")
-
-        horizon = h * 0.56
-        # Soft sunset glow
-        c.create_oval(w * 0.30, horizon - 110, w * 0.44, horizon + 30, fill="#A5694E", outline="")
-        c.create_oval(w * 0.33, horizon - 80, w * 0.41, horizon + 10, fill="#D4956A", outline="")
-
-        # Distant rolling ridge & Accra skyline + acacia silhouettes
-        ridge = [0, horizon, w * 0.15, horizon - 28, w * 0.35, horizon - 12, w * 0.55, horizon - 22,
-                 w * 0.78, horizon - 38, w, horizon - 18, w, h, 0, h]
-        c.create_polygon(ridge, fill="#191B18", outline="")
-
-        # Silhouette umbrella trees & urban towers
-        for tx, tr in [(w * 0.27, 48), (w * 0.41, 44), (w * 0.61, 40), (w * 0.84, 62)]:
-            c.create_line(tx, horizon + 10, tx, horizon - tr * 1.15, fill="#11120F", width=6)
-            c.create_oval(tx - tr, horizon - tr * 1.55, tx + tr, horizon - tr * 0.75, fill="#141612", outline="")
-
-        # Dark foreground slope
-        c.create_polygon(0, horizon + 40, w * 0.45, horizon + 75, w, horizon + 30, w, h, 0, h, fill="#0D0F0C", outline="")
+            col = stops[-1][1]
+            for j in range(len(stops) - 1):
+                t0, c0 = stops[j]
+                t1, c1 = stops[j + 1]
+                if t0 <= t <= t1:
+                    local_t = (t - t0) / max(0.001, (t1 - t0))
+                    col = lerp_hex(c0, c1, local_t)
+                    break
+            c.create_rectangle(0, int(h * i / bands), w, int(h * (i + 1) / bands) + 1, fill=col, outline="")
 
     # -------------------------------------------------------------
-    # SCREEN 4: IN-GAME HUD (OPEN-WORLD LAYOUT + SECTION 5)
-    # -------------------------------------------------------------
-    def render_hud(self, parent):
-        canvas = tk.Canvas(parent, bg=C_BG, highlightthickness=0)
-        canvas.pack(fill=tk.BOTH, expand=True)
-        self.hud_canvas = canvas
-        canvas.bind("<Configure>", lambda e: self.redraw_hud())
-        self.after(20, self.redraw_hud)
-
-    def redraw_hud(self):
-        if not hasattr(self, "hud_canvas") or not self.hud_canvas.winfo_exists():
-            return
-        c = self.hud_canvas
-        w = max(960, c.winfo_width())
-        h = max(620, c.winfo_height())
-        c.delete("all")
-
-        # 1. Backdrop Scene
-        self.paint_twilight_accra_scene(c, w, h)
-
-        # Subtle rain streaks (animated in animate_hud)
-        for rx, ry, rlen in self.rain_drops:
-            c.create_line(rx, ry, rx - 3, ry + rlen, fill="#6B7280", width=1, tags="rain")
-
-        # 2. TOP-LEFT: FPS + ACTIVE MISSION TRACKER
-        c.create_text(22, 20, text="FPS :58", fill=C_TEXT, font=("Consolas", 9, "bold"), anchor="w")
-
-        mx, my = 22, 42
-        draw_rounded_rect(c, mx, my, mx + 350, my + 82, r=6, fill=C_PANEL, outline=C_BORDER, width=1)
-        c.create_rectangle(mx, my + 6, mx + 4, my + 76, fill=C_GOLD, outline="")
-        c.create_text(mx + 14, my + 18, text="MISSION: FIRST DELIVERY", fill=C_GOLD, font=("Segoe UI", 9, "bold"), anchor="w")
-        c.create_text(mx + 14, my + 40, text="Deliver package to Oxford Street cyber cafe", fill=C_TEXT, font=("Segoe UI", 9), anchor="w")
-        c.create_text(mx + 14, my + 62, text="OBJECTIVE 1/2   •   WAYPOINT: 240m", fill=C_MUTED, font=("Segoe UI", 8, "bold"), anchor="w")
-
-        # 3. TOP-RIGHT: IN-GAME TIME, MONEY (GHS), CURRENT DISTRICT (Section 5)
-        rx1, ry1 = w - 268, 20
-        draw_rounded_rect(c, rx1, ry1, w - 22, ry1 + 88, r=6, fill=C_PANEL, outline=C_BORDER, width=1)
-        c.create_text(w - 36, ry1 + 18, text=f"{self.game_hours:02d}:{self.game_minutes:02d}  |  DUSK",
-                      fill=C_MUTED, font=("Consolas", 9, "bold"), anchor="e")
-        c.create_text(w - 36, ry1 + 45, text=f"GHS {self.player_money:,}",
-                      fill=C_GREEN, font=("Consolas", 16, "bold"), anchor="e")
-        c.create_text(w - 36, ry1 + 70, text=self.district,
-                      fill=C_GOLD, font=("Segoe UI", 9, "bold"), anchor="e")
-
-        # 4. CENTER RETICLE (+) & CONTEXTUAL INTERACTION PROMPT
-        cx, cy = w / 2, h / 2
-        c.create_line(cx - 7, cy, cx + 7, cy, fill=C_TEXT, width=2)
-        c.create_line(cx, cy - 7, cx, cy + 7, fill=C_TEXT, width=2)
-
-        if self.near_interactable:
-            draw_rounded_rect(c, cx - 150, h - 188, cx + 150, h - 154, r=6, fill=C_PANEL, outline=C_GOLD, width=1)
-            c.create_rectangle(cx - 140, h - 180, cx - 120, h - 162, fill=C_GOLD, outline="")
-            c.create_text(cx - 130, h - 171, text="E", fill=C_BG, font=("Segoe UI", 9, "bold"))
-            c.create_text(cx - 110, h - 171, text=self.interact_text, fill=C_TEXT, font=("Segoe UI", 9, "bold"), anchor="w")
-
-        # 5. BOTTOM-LEFT: COMPASS RADAR MINIMAP + HEALTH & ARMOR PILLS
-        mm_r = 76
-        mm_x, mm_y = 104, h - 166
-        c.create_oval(mm_x - mm_r, mm_y - mm_r, mm_x + mm_r, mm_y + mm_r, fill="#111419", outline=C_GOLD, width=2)
-        c.create_oval(mm_x - 52, mm_y - 52, mm_x + 52, mm_y + 52, outline="#242B36", dash=(3, 4))
-        # Simulated Accra roads inside radar
-        c.create_line(mm_x - 62, mm_y + 18, mm_x + 62, mm_y - 18, fill="#262F3D", width=4)
-        c.create_line(mm_x - 16, mm_y - 62, mm_x + 20, mm_y + 62, fill="#262F3D", width=3)
-        # Mission waypoint marker inside minimap
-        c.create_polygon(mm_x + 34, mm_y - 38, mm_x + 41, mm_y - 31, mm_x + 34, mm_y - 24, mm_x + 27, mm_y - 31,
-                         fill=C_GOLD, outline=C_BG)
-        # Cardinal Markers N/E/S/W
-        c.create_text(mm_x, mm_y - mm_r + 11, text="N", fill=C_GOLD, font=("Segoe UI", 8, "bold"))
-        c.create_text(mm_x + mm_r - 11, mm_y, text="E", fill=C_TEXT, font=("Segoe UI", 8, "bold"))
-        c.create_text(mm_x, mm_y + mm_r - 11, text="S", fill=C_TEXT, font=("Segoe UI", 8, "bold"))
-        c.create_text(mm_x - mm_r + 11, mm_y, text="W", fill=C_TEXT, font=("Segoe UI", 8, "bold"))
-        # Yellow Player Directional Arrow
-        c.create_polygon(mm_x, mm_y - 11, mm_x + 8, mm_y + 9, mm_x, mm_y + 4, mm_x - 8, mm_y + 9,
-                         fill=C_GOLD_SOFT, outline=C_BG, width=1)
-
-        # Bottom-Left Vital Pill Bars (matching screenshot structure, mature AAA colours)
-        self._draw_pill_bar(c, 26, h - 68, 220, 17, self.hp, C_RED, "♥", f"{int(self.hp)} / 100")
-        self._draw_pill_bar(c, 26, h - 42, 220, 17, self.armor, "#4B5563", "◆", f"{int(self.armor)} / 100")
-
-        # 6. BOTTOM-CENTER: LABELED STAMINA BAR + 6-SLOT QUICK HOTBAR (matching screenshot!)
-        st_w = 240
-        c.create_text(cx, h - 112, text="Stamina", fill=C_TEXT, font=("Segoe UI", 8, "bold"))
-        draw_rounded_rect(c, cx - st_w / 2, h - 101, cx + st_w / 2, h - 92, r=4, fill="#161920", outline=C_BORDER, width=1)
-        fill_w = max(8, st_w * (self.stamina / 100.0))
-        draw_rounded_rect(c, cx - st_w / 2 + 1, h - 100, cx - st_w / 2 + fill_w - 1, h - 93, r=3, fill=C_GOLD, outline="")
-
-        slot_sz = 48
-        gap = 8
-        total_hb = 6 * slot_sz + 5 * gap
-        hx0 = cx - total_hb / 2
-        hy0 = h - 82
-        for i, (num, title, sub) in enumerate(self.hotbar_items):
-            sx1 = hx0 + i * (slot_sz + gap)
-            sx2 = sx1 + slot_sz
-            is_sel = (i == self.selected_hotbar)
-            outline_col = C_GOLD if is_sel else C_BORDER
-            draw_rounded_rect(c, sx1, hy0, sx2, hy0 + slot_sz, r=5, fill=C_PANEL, outline=outline_col, width=2 if is_sel else 1, tags=f"hb_{i}")
-            if title != "EMPTY":
-                c.create_text((sx1 + sx2) / 2, hy0 + 19, text=title[:6], fill=C_TEXT if is_sel else C_MUTED, font=("Segoe UI", 7, "bold"), tags=f"hb_{i}")
-                c.create_text((sx1 + sx2) / 2, hy0 + 34, text=sub, fill=C_GREEN if "x" in sub else C_GOLD, font=("Segoe UI", 7), tags=f"hb_{i}")
-            c.create_text((sx1 + sx2) / 2, hy0 + slot_sz + 10, text=num, fill=C_GOLD if is_sel else C_MUTED, font=("Segoe UI", 8, "bold"))
-            c.tag_bind(f"hb_{i}", "<Button-1>", lambda e, s=i: self.select_hotbar(s))
-
-        # 7. BOTTOM-RIGHT: SURVIVAL STATUS OR VEHICLE TELEMETRY (Section 5)
-        if self.is_driving:
-            draw_rounded_rect(c, w - 268, h - 116, w - 22, h - 22, r=6, fill=C_PANEL, outline=C_BORDER, width=1)
-            c.create_text(w - 165, h - 82, text=f"{int(self.speed_kmh):02d}", fill=C_TEXT, font=("Segoe UI", 28, "bold"), anchor="e")
-            c.create_text(w - 155, h - 76, text="KM/H", fill=C_GOLD, font=("Segoe UI", 9, "bold"), anchor="w")
-            c.create_text(w - 36, h - 82, text="GEAR 3", fill=C_MUTED, font=("Segoe UI", 8, "bold"), anchor="e")
-            self._draw_pill_bar(c, w - 254, h - 50, 200, 16, self.fuel_pct, C_GREEN, "⛽", f"FUEL {int(self.fuel_pct)}%")
-        else:
-            self._draw_pill_bar(c, w - 246, h - 68, 194, 17, self.hydration, C_BLUE, "💧", f"{int(self.hydration)} / 100", icon_right=True)
-            self._draw_pill_bar(c, w - 246, h - 42, 194, 17, self.energy, C_AMBER, "⚡", f"{int(self.energy)} / 100", icon_right=True)
-
-        # Interactive Simulation Test Controls tucked cleanly top-center
-        sim_bar = tk.Frame(c, bg=C_PANEL, highlightbackground=C_BORDER, highlightthickness=1)
-        sim_bar.place(x=cx - 210, y=14)
-        for txt, cmd in [
-            ("TOGGLE VEHICLE [V]", self.toggle_driving),
-            ("TOGGLE PROMPT [E]", self.toggle_prompt_demo),
-            ("+GHS 150", lambda: [setattr(self, "player_money", self.player_money + 150), self.push_notification("MONEY RECEIVED", "+GHS 150 earned", C_GREEN)]),
-            ("TEST TOAST", lambda: self.push_notification("NEW LOCATION", "Discovered Makola Market", C_GOLD)),
-        ]:
-            tk.Button(sim_bar, text=txt, bg=C_CARD, fg=C_TEXT, font=("Segoe UI", 7, "bold"),
-                      relief=tk.FLAT, padx=7, pady=3, cursor="hand2", command=cmd).pack(side=tk.LEFT, padx=2, pady=2)
-
-        self.animate_hud()
-
-    def _draw_pill_bar(self, c, x, y, width, height, pct, fill_col, icon, label_txt, icon_right=False):
-        bar_x = x if icon_right else x + 26
-        icon_x = x + width + 14 if icon_right else x + 10
-        draw_rounded_rect(c, bar_x, y, bar_x + width, y + height, r=height // 2, fill="#14171D", outline=C_BORDER, width=1)
-        fw = max(height, width * max(0.0, min(1.0, pct / 100.0)))
-        draw_rounded_rect(c, bar_x + 1, y + 1, bar_x + fw - 1, y + height - 1, r=(height - 2) // 2, fill=fill_col, outline="")
-        c.create_text(bar_x + width / 2, y + height / 2, text=label_txt, fill=C_TEXT, font=("Consolas", 8, "bold"))
-        c.create_text(icon_x, y + height / 2, text=icon, fill=fill_col, font=("Segoe UI", 10, "bold"))
-
-    def toggle_prompt_demo(self):
-        self.near_interactable = not self.near_interactable
-        if self.near_interactable:
-            prompts = [
-                "Press [E] to Talk to Uncle Kwesi",
-                "Press [E] to Collect Parcel",
-                "Press [E] to Enter Vehicle",
-            ]
-            idx = (prompts.index(self.interact_text) + 1) % len(prompts) if self.interact_text in prompts else 0
-            self.interact_text = prompts[idx]
-        self.redraw_hud()
-
-    def animate_hud(self):
-        if not hasattr(self, "hud_canvas") or not self.hud_canvas.winfo_exists():
-            return
-        c = self.hud_canvas
-        w = max(960, c.winfo_width())
-        h = max(620, c.winfo_height())
-
-        # Advance in-game clock & rain when NOT paused
-        now = time.time()
-        if not self.is_paused and (now - self.last_minute_tick) >= 2.0:
-            self.last_minute_tick = now
-            self.game_minutes += 1
-            if self.game_minutes >= 60:
-                self.game_minutes = 0
-                self.game_hours = (self.game_hours + 1) % 24
-            self.redraw_hud()
-            return
-
-        c.delete("rain")
-        c.delete("notif_tag")
-        new_drops = []
-        for rx, ry, rlen in self.rain_drops:
-            ny = (ry + 12) % h
-            nx = (rx - 2) % w
-            c.create_line(nx, ny, nx - 3, ny + rlen, fill="#4B5563", width=1, tags="rain")
-            new_drops.append((nx, ny, rlen))
-        self.rain_drops = new_drops
-
-        # Render Notifications (WBP_Notification)
-        self.notifications = [n for n in self.notifications if n[3] > now]
-        ny = 120
-        for title, msg, col, _ in self.notifications:
-            draw_rounded_rect(c, w - 330, ny, w - 22, ny + 46, r=6, fill=C_PANEL, outline=col, width=1.5, tags="notif_tag")
-            c.create_rectangle(w - 330, ny + 6, w - 326, ny + 40, fill=col, outline="", tags="notif_tag")
-            c.create_text(w - 314, ny + 15, text=title, fill=col, font=("Segoe UI", 8, "bold"), anchor="w", tags="notif_tag")
-            c.create_text(w - 314, ny + 32, text=msg, fill=C_TEXT, font=("Segoe UI", 8), anchor="w", tags="notif_tag")
-            ny += 54
-
-    # -------------------------------------------------------------
-    # SCREEN 1: MAIN MENU (WBP_MainMenu)
+    # 01 MAIN MENU (Main.dc.html)
     # -------------------------------------------------------------
     def render_main_menu(self, parent):
-        canvas = tk.Canvas(parent, bg=C_BG, highlightthickness=0)
-        canvas.pack(fill=tk.BOTH, expand=True)
-        w, h = 1280, 770
-        self.paint_twilight_accra_scene(canvas, w, h)
+        c = tk.Canvas(parent, bg=C_VOID, highlightthickness=0)
+        c.pack(fill=tk.BOTH, expand=True)
+        w, h = 1280, 720
 
-        # Standing Character Silhouette on Right overlooking Accra sunset
-        cx, cy = w * 0.72, h * 0.62
-        canvas.create_oval(cx - 18, cy - 115, cx + 18, cy - 79, fill="#0D0E12", outline=C_GOLD, width=1)
-        canvas.create_polygon(cx - 28, cy - 75, cx + 28, cy - 75, cx + 22, cy + 5, cx - 22, cy + 5, fill="#0D0E12", outline="")
-        canvas.create_line(cx - 10, cy + 5, cx - 14, cy + 75, fill="#0D0E12", width=13)
-        canvas.create_line(cx + 10, cy + 5, cx + 14, cy + 75, fill="#0D0E12", width=13)
+        # Sunset Accra sky backdrop
+        self.paint_band_grad(c, w, h, [
+            (0.0, "#07070C"), (0.34, "#1B1424"), (0.52, "#4A2A2A"),
+            (0.66, "#B8652A"), (0.72, "#E9A64B"), (0.73, "#2A1A12"), (1.0, "#0A0809")
+        ])
 
-        canvas.create_text(96, 110, text="STREETLIFE", fill=C_TEXT, font=("Segoe UI", 46, "bold"), anchor="w")
-        canvas.create_text(96, 170, text="ACCRA", fill=C_GOLD, font=("Segoe UI", 50, "bold"), anchor="w")
-        canvas.create_text(100, 218, text="YOUR CITY. YOUR STORY. YOUR RULES.", fill=C_MUTED, font=("Segoe UI", 10, "bold"), anchor="w")
-        canvas.create_line(100, 236, 410, 236, fill=C_GOLD, width=2)
+        # Skyline silhouettes & Independence Arch
+        for x, y, bw, bh in [(430, 400, 60, 190), (500, 360, 50, 230), (560, 420, 70, 170),
+                             (640, 380, 46, 210), (790, 350, 56, 240), (940, 370, 60, 220), (1110, 380, 70, 210)]:
+            c.create_rectangle(x, y, x + bw, y + bh, fill="#2A1C26", outline="")
 
-        options = [
-            ("NEW GAME", lambda: self.switch_screen("new_game")),
-            ("CONTINUE", lambda: self.switch_screen("hud")),
-            ("LOAD GAME", self.show_load_slots_dialog),
-            ("SETTINGS", lambda: self.switch_screen("settings")),
-            ("CREDITS", lambda: messagebox.showinfo("Credits", "STREETLIFE: ACCRA\nEngine: Unreal Engine 5.4 (UMG + C++)\nDesigned for Commercial Open-World Release.")),
-            ("EXIT GAME", self.confirm_exit_dialog),
+        # Independence Arch monument
+        c.create_polygon(706, 470, 706, 322, 754, 322, 754, 470, 742, 470, 742, 345, 718, 345, 718, 470, fill="#33202A", outline="")
+        c.create_oval(725, 302, 735, 312, fill=C_GOLD_BRIGHT, outline="")
+
+        # Foreground city & palm & tro-tro silhouette
+        c.create_polygon(0, 560, 0, 300, 40, 300, 40, 250, 120, 250, 120, 330, 170, 330, 170, 215, 250, 215, 250, 360, 300, 360, 300, 290, 360, 290, 360, 560, fill="#050507", outline="")
+        c.create_rectangle(0, 575, w, h, fill="#050507", outline="")
+        c.create_line(0, 580, w, 580, fill=C_GOLD_BRIGHT, width=1)
+
+        # Tro-tro minibus silhouette
+        c.create_rectangle(772, 520, 992, 578, fill="#050507", outline="")
+        for wx in (786, 824, 862, 900, 938):
+            c.create_rectangle(wx, 530, wx + 30, 546, fill="#F2B661", outline="")
+        c.create_oval(783, 583, 817, 617, fill="#050507", outline="")
+        c.create_oval(958, 583, 992, 617, fill="#050507", outline="")
+
+        # Standing Character Silhouette
+        c.create_oval(570, 393, 600, 423, fill="#070709", outline=C_GOLD_BRIGHT, width=1.4)
+        c.create_polygon(562, 440, 585, 428, 608, 440, 612, 500, 602, 500, 602, 560, 590, 560, 588, 508, 582, 508, 580, 560, 568, 560, 568, 500, 558, 500,
+                         fill="#070709", outline=C_GOLD_BRIGHT, width=1.2)
+
+        # Letterbox Cinema Bars (top & bottom 34px)
+        c.create_rectangle(0, 0, w, 34, fill="#000000", outline="")
+        c.create_rectangle(0, h - 34, w, h, fill="#000000", outline="")
+
+        # Title Lockup
+        c.create_text(72, 86, text="AN OPEN-WORLD CITY-LIFE GAME", fill=C_GOLD, font=("Segoe UI", 10, "bold"), anchor="w")
+        c.create_text(72, 138, text="STREETLIFE", fill=C_TEXT, font=("Impact", 54), anchor="w")
+        c.create_text(72, 208, text=":   ACCRA", fill=C_GOLD, font=("Impact", 52), anchor="w")
+        c.create_line(72, 255, 372, 255, fill=C_GOLD, width=2)
+        c.create_text(72, 275, text="YOUR CITY. YOUR STORY. YOUR RULES.", fill=C_MUTED, font=("Segoe UI", 9, "bold"), anchor="w")
+
+        # Main Menu Navigation
+        nav = tk.Frame(c, bg="#08080B")
+        nav.place(x=72, y=335)
+        items = [
+            ("NEW GAME", lambda: self.switch_screen("char"), True),
+            ("CONTINUE", lambda: self.switch_screen("hud"), False),
+            ("LOAD GAME", lambda: self.switch_screen("pause"), False),
+            ("SETTINGS", lambda: self.switch_screen("settings"), False),
+            ("CREDITS", lambda: messagebox.showinfo("Credits", "STREETLIFE: ACCRA\nUnreal Engine 5 UMG & C++ UI Architecture"), False),
+            ("EXIT GAME", lambda: [setattr(self, "show_confirm_dialog", True), self.switch_screen("dialogue")], False),
         ]
+        for lbl, cmd, active in items:
+            row = tk.Frame(nav, bg=C_GOLD_BG if active else "#0A0A0E", width=290, height=40)
+            row.pack(pady=2, fill=tk.X)
+            row.pack_propagate(False)
+            stripe = tk.Frame(row, bg=C_GOLD if active else "#0A0A0E", width=3)
+            stripe.pack(side=tk.LEFT, fill=tk.Y)
+            b = tk.Button(row, text=f"  {lbl}", font=("Segoe UI", 11, "bold"),
+                          bg=C_GOLD_BG if active else "#0A0A0E", fg=C_TEXT if active else C_MUTED,
+                          activebackground=C_GOLD_BG, activeforeground=C_TEXT,
+                          relief=tk.FLAT, anchor="w", cursor="hand2", command=cmd)
+            b.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
 
-        mf = tk.Frame(canvas, bg=C_BG)
-        mf.place(x=96, y=264)
-        for text, cmd in options:
-            b = tk.Button(mf, text=text, font=("Segoe UI", 11, "bold"), bg=C_PANEL, fg=C_TEXT,
-                          activebackground=C_GOLD, activeforeground=C_BG, relief=tk.FLAT,
-                          padx=18, pady=9, anchor="w", width=26, cursor="hand2", command=cmd)
-            b.pack(pady=3, fill=tk.X)
-            b.bind("<Enter>", lambda e, btn=b: btn.configure(bg=C_CARD, fg=C_GOLD))
-            b.bind("<Leave>", lambda e, btn=b: btn.configure(bg=C_PANEL, fg=C_TEXT))
-
-    def show_load_slots_dialog(self):
-        messagebox.showinfo("Load Save Slot", "Save Slot 01: Osu - Oxford Street | GHS 350 | Mission: First Delivery\n(Uses USaveGame integration via UStreetLifeGameInstance)")
-
-    def confirm_exit_dialog(self):
-        if messagebox.askyesno("Confirm Exit", "Are you sure you want to exit STREETLIFE: ACCRA?\nUnsaved progress will be lost."):
-            self.destroy()
-
-    # -------------------------------------------------------------
-    # SCREEN 2: NEW GAME PROLOGUE (WBP_NewGame)
-    # -------------------------------------------------------------
-    def render_new_game(self, parent):
-        pan = tk.Frame(parent, bg=C_BG)
-        pan.pack(fill=tk.BOTH, expand=True, padx=70, pady=50)
-        box = tk.Frame(pan, bg=C_PANEL, highlightbackground=C_BORDER, highlightthickness=1, padx=36, pady=32)
-        box.pack(fill=tk.BOTH, expand=True)
-
-        tk.Label(box, text="NEW GAME — ARRIVAL IN ACCRA", font=("Segoe UI", 18, "bold"), fg=C_GOLD, bg=C_PANEL).pack(anchor="w")
-        tk.Label(box, text="Choose your starting arrival point before customizing your character.", font=("Segoe UI", 10), fg=C_MUTED, bg=C_PANEL).pack(anchor="w", pady=(4, 20))
-
-        story = (
-            "You arrive in Accra with almost nothing and Uncle Kwesi's phone number written on a crumpled receipt. "
-            "Take delivery jobs, meet neighborhood contacts, and build your reputation across the city."
-        )
-        tk.Label(box, text=story, font=("Segoe UI", 11), fg=C_TEXT, bg=C_PANEL, justify=tk.LEFT, wraplength=780).pack(anchor="w", pady=(0, 22))
-
-        origins = tk.Frame(box, bg=C_PANEL)
-        origins.pack(fill=tk.X, pady=(0, 24))
-        for title, funds in [("MAKOLA TRANSIT HUB  •  STARTING FUNDS: GHS 350", 350), ("JAMESTOWN HARBOR  •  STARTING FUNDS: GHS 250", 250)]:
-            card = tk.Frame(origins, bg=C_CARD, highlightbackground=C_GOLD, highlightthickness=1, padx=16, pady=12)
-            card.pack(fill=tk.X, pady=5)
-            tk.Label(card, text=title, font=("Segoe UI", 10, "bold"), fg=C_TEXT, bg=C_CARD).pack(anchor="w")
-
-        btns = tk.Frame(box, bg=C_PANEL)
-        btns.pack(side=tk.BOTTOM, fill=tk.X)
-        tk.Button(btns, text="CONTINUE TO CHARACTER CREATION", font=("Segoe UI", 10, "bold"), bg=C_GOLD, fg=C_BG,
-                  relief=tk.FLAT, padx=22, pady=10, cursor="hand2", command=lambda: self.switch_screen("char_creation")).pack(side=tk.LEFT, padx=(0, 10))
-        tk.Button(btns, text="BACK TO MAIN MENU", font=("Segoe UI", 10, "bold"), bg=C_CARD, fg=C_MUTED,
-                  relief=tk.FLAT, padx=18, pady=10, cursor="hand2", command=lambda: self.switch_screen("main_menu")).pack(side=tk.LEFT)
+        # Last Save Footer
+        c.create_text(72, 622, text="LAST SAVE", fill=C_GOLD, font=("Segoe UI", 8, "bold"), anchor="w")
+        c.create_text(72, 640, text="Osu · Day 3 · 14:20 · ", fill=C_SUBTLE, font=("Segoe UI", 9), anchor="w")
+        c.create_text(192, 640, text="GHS 420", fill=C_GREEN, font=("Segoe UI", 9, "bold"), anchor="w")
+        c.create_text(72, 668, text="BUILD 0.1.0 · WBP_MainMenu", fill=C_DIM, font=("Segoe UI", 8), anchor="w")
+        c.create_text(w - 56, 668, text="[W S] NAVIGATE    [ENTER] SELECT    [ESC] BACK", fill=C_SUBTLE, font=("Segoe UI", 8, "bold"), anchor="e")
 
     # -------------------------------------------------------------
-    # SCREEN 3: CHARACTER CREATION (WBP_CharacterCreation)
+    # 02 CHARACTER CREATION (CharacterCreation.dc.html)
     # -------------------------------------------------------------
     def render_char_creation(self, parent):
-        pan = tk.Frame(parent, bg=C_BG)
-        pan.pack(fill=tk.BOTH, expand=True, padx=44, pady=28)
+        c = tk.Canvas(parent, bg=C_BASE, highlightthickness=0)
+        c.pack(fill=tk.BOTH, expand=True)
+        w, h = 1280, 720
 
-        left = tk.Frame(pan, bg=C_PANEL, highlightbackground=C_BORDER, highlightthickness=1, padx=26, pady=22)
-        left.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+        # Header Bar
+        c.create_rectangle(0, 0, w, 72, fill=C_BASE, outline=C_BORDER)
+        c.create_text(48, 36, text="CREATE YOUR CHARACTER", fill=C_TEXT, font=("Impact", 20), anchor="w")
+        c.create_text(310, 38, text="STEP 1 OF 2 · WBP_CharacterCreation", fill=C_SUBTLE, font=("Segoe UI", 8, "bold"), anchor="w")
+        c.create_rectangle(w - 134, 34, w - 94, 37, fill=C_GOLD, outline="")
+        c.create_rectangle(w - 88, 34, w - 48, 37, fill="#34343A", outline="")
 
-        tk.Label(left, text="CHARACTER CREATION", font=("Segoe UI", 15, "bold"), fg=C_GOLD, bg=C_PANEL).pack(anchor="w", pady=(0, 6))
-        tk.Label(left, text="Architecture ready for modular Skeletal Mesh assets (see Integration Guide).", font=("Segoe UI", 8, "italic"), fg=C_MUTED, bg=C_PANEL).pack(anchor="w", pady=(0, 16))
+        # Left Panel: Name & Customise Categories
+        c.create_text(48, 112, text="CHARACTER NAME", fill=C_GOLD, font=("Segoe UI", 8, "bold"), anchor="w")
+        name_ent = tk.Entry(c, font=("Segoe UI", 13, "bold"), bg=C_CARD, fg=C_TEXT, insertbackground=C_GOLD,
+                            relief=tk.FLAT, highlightbackground=C_GOLD, highlightthickness=1)
+        name_ent.insert(0, self.char_name)
+        name_ent.place(x=48, y=126, width=300, height=44)
 
-        tk.Label(left, text="CHARACTER NAME", font=("Segoe UI", 8, "bold"), fg=C_MUTED, bg=C_PANEL).pack(anchor="w")
-        ent = tk.Entry(left, font=("Segoe UI", 11), bg=C_CARD, fg=C_TEXT, insertbackground=C_GOLD, relief=tk.FLAT, bd=6)
-        ent.insert(0, "Kojo Mensah")
-        ent.pack(fill=tk.X, pady=(4, 14))
-
-        for lbl, opts in [
-            ("GENDER (ASSET-GATED)", ["Male Preset (Active)", "Female Preset (Pending Skeletal Mesh)"]),
-            ("SKIN TONE PRESET", ["Tone 1 (Deep Umber)", "Tone 2 (Warm Bronze)", "Tone 3 (Medium Brown)"]),
-            ("HAIRSTYLE", ["Fresh Fade", "Short Afro", "Twists", "Cornrows", "Locs"]),
-            ("CLOTHING", ["Vintage Graphic Tee", "Kente Accent Polo", "Street Track Jacket"]),
-        ]:
-            tk.Label(left, text=lbl, font=("Segoe UI", 8, "bold"), fg=C_MUTED, bg=C_PANEL).pack(anchor="w")
-            cb = ttk.Combobox(left, values=opts, state="readonly")
-            cb.current(0)
-            cb.pack(fill=tk.X, pady=(4, 12))
-
-        btns = tk.Frame(left, bg=C_PANEL)
-        btns.pack(side=tk.BOTTOM, fill=tk.X, pady=(10, 0))
-        tk.Button(btns, text="CONFIRM & ENTER ACCRA", font=("Segoe UI", 10, "bold"), bg=C_GOLD, fg=C_BG,
-                  relief=tk.FLAT, pady=9, cursor="hand2", command=lambda: self.switch_screen("hud")).pack(side=tk.LEFT, fill=tk.X, expand=True, padx=(0, 8))
-        tk.Button(btns, text="BACK", font=("Segoe UI", 10, "bold"), bg=C_CARD, fg=C_MUTED,
-                  relief=tk.FLAT, padx=18, pady=9, cursor="hand2", command=lambda: self.switch_screen("new_game")).pack(side=tk.LEFT)
-
-        right = tk.Frame(pan, bg="#0B0D11", highlightbackground=C_BORDER, highlightthickness=1, width=480)
-        right.pack(side=tk.RIGHT, fill=tk.BOTH, padx=(20, 0))
-        right.pack_propagate(False)
-        rc = tk.Canvas(right, bg="#0B0D11", highlightthickness=0)
-        rc.pack(fill=tk.BOTH, expand=True)
-        rc.create_text(240, 34, text="3D CHARACTER PREVIEW STAGE", fill=C_MUTED, font=("Segoe UI", 9, "bold"))
-        rc.create_oval(195, 110, 285, 200, fill="#252A34", outline=C_GOLD, width=2)
-        rc.create_polygon(165, 210, 315, 210, 290, 420, 190, 420, fill="#191D24", outline=C_BORDER)
-        rc.create_text(240, 500, text="OnCustomizationUpdated() Blueprint Hook Active", fill=C_MUTED, font=("Segoe UI", 8))
-
-    # -------------------------------------------------------------
-    # SCREEN 5: PAUSE MENU (WBP_PauseMenu)
-    # -------------------------------------------------------------
-    def render_pause(self, parent):
-        canvas = tk.Canvas(parent, bg=C_BG, highlightthickness=0)
-        canvas.pack(fill=tk.BOTH, expand=True)
-        canvas.create_text(640, 95, text="GAME PAUSED", fill=C_GOLD, font=("Segoe UI", 28, "bold"))
-        canvas.create_text(640, 130, text=f"{self.district}  •  {self.game_hours:02d}:{self.game_minutes:02d}  •  GHS {self.player_money:,}  (Simulation Paused)",
-                           fill=C_MUTED, font=("Segoe UI", 9, "bold"))
-        fr = tk.Frame(canvas, bg=C_BG)
-        fr.place(relx=0.5, rely=0.54, anchor="center")
-        for lbl, cmd in [
-            ("RESUME GAME", lambda: self.switch_screen("hud")),
-            ("WORLD MAP", lambda: self.switch_screen("map")),
-            ("MISSIONS", lambda: self.switch_screen("missions")),
-            ("CHARACTER", lambda: self.switch_screen("char_creation")),
-            ("INVENTORY", lambda: self.switch_screen("inventory")),
-            ("SETTINGS", lambda: self.switch_screen("settings")),
-            ("SAVE GAME", lambda: self.push_notification("SAVED", "Saved to StreetLifeSave_01", C_GREEN)),
-            ("RETURN TO MAIN MENU", lambda: self.switch_screen("main_menu")),
-        ]:
-            tk.Button(fr, text=lbl, font=("Segoe UI", 10, "bold"), bg=C_PANEL, fg=C_TEXT,
-                      activebackground=C_GOLD, activeforeground=C_BG, relief=tk.FLAT,
-                      pady=8, width=28, cursor="hand2", command=cmd).pack(pady=3)
-
-    # -------------------------------------------------------------
-    # SCREEN 6: WORLD MAP (WBP_WorldMap - Zoom, Legend, Unlocked/Locked)
-    # -------------------------------------------------------------
-    def render_map(self, parent):
-        pan = tk.Frame(parent, bg=C_BG)
-        pan.pack(fill=tk.BOTH, expand=True, padx=32, pady=20)
-
-        hdr = tk.Frame(pan, bg=C_PANEL, highlightbackground=C_BORDER, highlightthickness=1, padx=14, pady=8)
-        hdr.pack(fill=tk.X, pady=(0, 10))
-        tk.Label(hdr, text="WORLD MAP — GREATER ACCRA (PROTOTYPE LAYOUT)", font=("Segoe UI", 11, "bold"), fg=C_GOLD, bg=C_PANEL).pack(side=tk.LEFT)
-        tk.Button(hdr, text="ZOOM +", bg=C_CARD, fg=C_TEXT, font=("Segoe UI", 8, "bold"), relief=tk.FLAT,
-                  command=lambda: [setattr(self, "map_zoom", min(1.6, self.map_zoom + 0.15)), self.render_map_canvas()]).pack(side=tk.RIGHT, padx=3)
-        tk.Button(hdr, text="ZOOM -", bg=C_CARD, fg=C_TEXT, font=("Segoe UI", 8, "bold"), relief=tk.FLAT,
-                  command=lambda: [setattr(self, "map_zoom", max(0.75, self.map_zoom - 0.15)), self.render_map_canvas()]).pack(side=tk.RIGHT, padx=3)
-
-        body = tk.Frame(pan, bg=C_BG)
-        body.pack(fill=tk.BOTH, expand=True)
-
-        self.map_canvas = tk.Canvas(body, bg="#0A0D12", highlightbackground=C_BORDER, highlightthickness=1)
-        self.map_canvas.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
-
-        legend = tk.Frame(body, bg=C_PANEL, highlightbackground=C_BORDER, highlightthickness=1, width=240, padx=14, pady=14)
-        legend.pack(side=tk.RIGHT, fill=tk.Y, padx=(12, 0))
-        legend.pack_propagate(False)
-        tk.Label(legend, text="MAP LEGEND", font=("Segoe UI", 10, "bold"), fg=C_GOLD, bg=C_PANEL).pack(anchor="w", pady=(0, 10))
-        for col, name in [
-            (C_TEXT, "● Player Location"),
-            (C_GOLD, "◆ Main & Side Missions"),
-            (C_GREEN, "■ Safe Houses"),
-            (C_BLUE, "▲ Shops & Markets"),
-            (C_AMBER, "● Vehicle Spawns"),
-            ("#4B5563", "✖ Locked Districts"),
-        ]:
-            tk.Label(legend, text=name, font=("Segoe UI", 9, "bold"), fg=col, bg=C_PANEL).pack(anchor="w", pady=4)
-
-        self.render_map_canvas()
-
-    def render_map_canvas(self):
-        c = self.map_canvas
-        c.delete("all")
-        z = self.map_zoom
-        w, h = 900, 620
-        c.create_polygon(0, h * 0.78, w, h * 0.68, w, h, 0, h, fill="#09131F", outline="")
-        c.create_text(w * 0.5, h * 0.90, text="GULF OF GUINEA", fill="#1E3A5F", font=("Segoe UI", 10, "bold"))
-
-        zones = [
-            ("OSU / OXFORD ST (UNLOCKED)", 480, 300, C_GREEN, "SAFEHOUSE & PLAYER"),
-            ("MAKOLA MARKET (UNLOCKED)", 300, 230, C_GOLD, "MISSION: FIRST DELIVERY"),
-            ("JAMESTOWN (UNLOCKED)", 180, 360, C_BLUE, "SHOPS & HARBOR"),
-            ("AIRPORT CITY (LOCKED)", 640, 160, "#4B5563", "REQUIRES REP LVL 3"),
-            ("TEMA HARBOUR (LOCKED)", 790, 260, "#4B5563", "LOCKED DISTRICT"),
+        c.create_text(48, 198, text="CUSTOMISE", fill=C_GOLD, font=("Segoe UI", 8, "bold"), anchor="w")
+        cats = [
+            ("BODY", "2", True),
+            ("SKIN TONE", "6", False),
+            ("HAIRSTYLE", "0 · NO ASSETS", False),
+            ("CLOTHING", "4", False),
+            ("ACCESSORIES", "LOCKED", False),
         ]
-        for i in range(len(zones) - 1):
-            c.create_line(zones[i][1] * z, zones[i][2] * z, zones[i + 1][1] * z, zones[i + 1][2] * z, fill="#1E2530", width=3)
-        for name, x, y, col, sub in zones:
-            px, py = x * z, y * z
-            c.create_oval(px - 42 * z, py - 42 * z, px + 42 * z, py + 42 * z, outline=col, width=1.5)
-            c.create_oval(px - 6, py - 6, px + 6, py + 6, fill=col, outline=C_BG)
-            c.create_text(px, py - 18, text=name, fill=C_TEXT if col != "#4B5563" else C_MUTED, font=("Segoe UI", 8, "bold"))
-            c.create_text(px, py + 16, text=sub, fill=col, font=("Segoe UI", 7))
+        cy = 214
+        for label, count, active in cats:
+            c.create_rectangle(48, cy, 348, cy + 44, fill=C_ACTIVE if active else C_CARD, outline=C_BORDER)
+            if active:
+                c.create_rectangle(48, cy, 51, cy + 44, fill=C_GOLD, outline="")
+            c.create_text(64, cy + 22, text=label, fill=C_TEXT if active else C_TEXT_SOFT, font=("Segoe UI", 10, "bold"), anchor="w")
+            c.create_text(332, cy + 22, text=count, fill=C_DIM if count == "LOCKED" else C_SUBTLE, font=("Segoe UI", 9, "bold"), anchor="e")
+            cy += 50
+
+        c.create_text(48, 480, text="Options appear only when matching character\nassets exist. Categories are data-driven\n(DT_CharacterOptions), so new ones can be added.",
+                      fill=C_SUBTLE, font=("Segoe UI", 9), anchor="nw")
+
+        # Center 3D Pedestal Stage
+        c.create_oval(490, 536, 790, 584, outline=C_GOLD, width=1.5)
+        c.create_oval(450, 528, 830, 592, outline="#3E3220", width=1)
+        c.create_oval(602, 192, 678, 268, fill="#16161A", outline=C_GOLD_BRIGHT, width=1.5)
+        c.create_polygon(576, 310, 640, 276, 704, 310, 712, 430, 692, 434, 684, 560, 650, 560, 644, 450, 636, 450, 630, 560, 596, 560, 588, 434, 568, 430,
+                         fill="#16161A", outline=C_GOLD_BRIGHT, width=1.5)
+        c.create_text(640, 616, text="DRAG TO ROTATE · SCROLL TO ZOOM", fill=C_SUBTLE, font=("Segoe UI", 8, "bold"))
+
+        # Right Column: Body Type, Skin Tone Swatches, Starting Outfit
+        c.create_text(932, 112, text="BODY TYPE", fill=C_GOLD, font=("Segoe UI", 8, "bold"), anchor="w")
+        for idx, bt in enumerate(["MALE", "FEMALE"]):
+            bx = 932 + idx * 154
+            is_on = (self.body_type == bt)
+            b = tk.Button(c, text=bt, font=("Segoe UI", 10, "bold"), bg=C_GOLD_BG if is_on else C_CARD,
+                          fg=C_TEXT if is_on else C_TEXT_SOFT, relief=tk.FLAT,
+                          highlightbackground=C_GOLD if is_on else C_BORDER, highlightthickness=1,
+                          cursor="hand2", command=lambda v=bt: [setattr(self, "body_type", v), self.switch_screen("char")])
+            b.place(x=bx, y=126, width=146, height=44)
+
+        c.create_text(932, 198, text="SKIN TONE", fill=C_GOLD, font=("Segoe UI", 8, "bold"), anchor="w")
+        tones = ["#F0C8A0", "#C98F5E", "#9A6339", "#7A4A2A", "#4F2F1B", "#2E1B10"]
+        for idx, col in enumerate(tones):
+            sx = 932 + idx * 51
+            b = tk.Button(c, bg=col, relief=tk.FLAT, cursor="hand2",
+                          highlightbackground=C_GOLD if self.skin_idx == idx else C_BORDER_HI,
+                          highlightthickness=2 if self.skin_idx == idx else 1,
+                          command=lambda i=idx: [setattr(self, "skin_idx", i), self.switch_screen("char")])
+            b.place(x=sx, y=214, width=44, height=44)
+
+        c.create_text(932, 290, text="STARTING OUTFIT", fill=C_GOLD, font=("Segoe UI", 8, "bold"), anchor="w")
+        outfits = ["CASUAL · TEE & JEANS", "STREET · HOODIE", "SMART · SHIRT & TROUSERS", "TRADITIONAL · SMOCK"]
+        for idx, name in enumerate(outfits):
+            oy = 306 + idx * 52
+            is_on = (self.outfit_idx == idx)
+            b = tk.Button(c, text=f"  {name}" + ("   [SELECTED]" if is_on else ""),
+                          font=("Segoe UI", 9, "bold"), anchor="w",
+                          bg=C_GOLD_BG if is_on else C_CARD, fg=C_TEXT if is_on else C_TEXT_SOFT,
+                          relief=tk.FLAT, highlightbackground=C_GOLD if is_on else C_BORDER, highlightthickness=1,
+                          cursor="hand2", command=lambda i=idx: [setattr(self, "outfit_idx", i), self.switch_screen("char")])
+            b.place(x=932, y=oy, width=300, height=44)
+
+        # Bottom Footer Bar
+        c.create_rectangle(0, h - 80, w, h, fill="#08080A", outline=C_BORDER)
+        tk.Button(c, text="BACK", font=("Segoe UI", 10, "bold"), bg=C_BASE, fg=C_TEXT_SOFT,
+                  relief=tk.FLAT, highlightbackground=C_BTN_OUTLINE, highlightthickness=1,
+                  cursor="hand2", command=lambda: self.switch_screen("main")).place(x=48, y=h - 62, width=180, height=44)
+        c.create_text(w / 2, h - 40, text="YOU ARRIVE IN ACCRA WITH GHS 50 AND A PLAN", fill=C_SUBTLE, font=("Segoe UI", 9, "bold"))
+        tk.Button(c, text="CONFIRM CHARACTER", font=("Segoe UI", 10, "bold"), bg=C_GOLD, fg=C_BASE,
+                  relief=tk.FLAT, cursor="hand2",
+                  command=lambda: [setattr(self, "char_name", name_ent.get().strip().upper() or "KWAME MENSAH"), self.switch_screen("hud")]).place(x=w - 308, y=h - 62, width=260, height=44)
 
     # -------------------------------------------------------------
-    # SCREEN 7: MISSIONS (WBP_MissionScreen)
+    # 03 HUD - ON FOOT (HUD.dc.html)
+    # -------------------------------------------------------------
+    def render_hud_foot(self, parent):
+        c = tk.Canvas(parent, bg=C_BASE, highlightthickness=0)
+        c.pack(fill=tk.BOTH, expand=True)
+        w, h = 1280, 720
+
+        self.paint_band_grad(c, w, h, [
+            (0.0, "#3A4A66"), (0.30, "#8C7A8A"), (0.48, "#E8A65A"), (0.49, "#6B4A3A"), (1.0, "#2A211D")
+        ])
+        for x, y, bw, bh in [(0, 170, 150, 270), (170, 230, 120, 210), (310, 150, 140, 290),
+                             (800, 190, 160, 250), (980, 120, 130, 320), (1130, 200, 150, 240)]:
+            c.create_rectangle(x, y, x + bw, y + bh, fill="#4A3A44", outline="")
+        c.create_rectangle(0, 440, w, h, fill="#34292A", outline="")
+        c.create_polygon(520, 440, 760, 440, 1060, 720, 180, 720, fill="#1E1A1B", outline="")
+        # Player & Auntie Efua silhouettes + world diamond marker
+        c.create_oval(618, 464, 662, 508, fill="#0C0A0B", outline=C_GOLD_BRIGHT, width=1.4)
+        c.create_polygon(606, 522, 640, 504, 674, 522, 682, 640, 660, 640, 654, 720, 626, 720, 620, 640, 598, 640,
+                         fill="#0C0A0B", outline=C_GOLD_BRIGHT, width=1.4)
+        c.create_polygon(837, 236, 844, 243, 837, 250, 830, 243, fill=C_GOLD, outline="")
+        c.create_text(837, 260, text="AUNTIE EFUA", fill=C_TEXT, font=("Segoe UI", 8, "bold"))
+
+        # Top-Left: Mission Tracker
+        c.create_rectangle(40, 40, 380, 150, fill="#101015", outline="")
+        c.create_rectangle(40, 40, 43, 150, fill=C_GOLD, outline="")
+        c.create_text(56, 54, text="MAIN MISSION", fill=C_GOLD, font=("Segoe UI", 8, "bold"), anchor="w")
+        c.create_text(56, 76, text="FIRST DELIVERY", fill=C_TEXT, font=("Impact", 16), anchor="w")
+        c.create_text(56, 100, text="Collect the package from Auntie Efua's shop.", fill="#E3DED2", font=("Segoe UI", 9), anchor="w")
+        c.create_rectangle(56, 124, 270, 128, fill="#2A2A30", outline="")
+        c.create_rectangle(56, 124, 128, 128, fill=C_GOLD, outline="")
+        c.create_text(282, 126, text="1 / 3", fill=C_MUTED, font=("Segoe UI", 8, "bold"), anchor="w")
+        c.create_text(330, 126, text="240 m", fill=C_GOLD, font=("Segoe UI", 8, "bold"), anchor="w")
+
+        # Top-Right: Time, Money, District
+        c.create_text(w - 102, 52, text=self.game_time, fill=C_TEXT, font=("Impact", 24), anchor="e")
+        c.create_text(w - 40, 54, text=self.game_day, fill=C_GOLD, font=("Segoe UI", 8, "bold"), anchor="e")
+        c.create_rectangle(w - 190, 74, w - 40, 114, fill="#0D0D10", outline="#2E2E35")
+        c.create_text(w - 176, 94, text="GHS", fill=C_GREEN, font=("Segoe UI", 8, "bold"), anchor="w")
+        c.create_text(w - 52, 94, text=f"{self.cash_ghs:,.2f}", fill=C_GREEN, font=("Impact", 17), anchor="e")
+        c.create_text(w - 40, 130, text=f"⌖  {self.district}", fill=C_TEXT, font=("Segoe UI", 8, "bold"), anchor="e")
+
+        # Center Contextual Interaction Prompt [E] TALK
+        c.create_rectangle(515, 558, 765, 614, fill="#0D0D10", outline=C_GOLD, tags="talk_btn")
+        c.create_rectangle(527, 568, 563, 604, fill=C_GOLD, outline="", tags="talk_btn")
+        c.create_text(545, 586, text="E", fill=C_BASE, font=("Impact", 14), tags="talk_btn")
+        c.create_text(578, 578, text="TALK", fill=C_TEXT, font=("Segoe UI", 10, "bold"), anchor="w", tags="talk_btn")
+        c.create_text(578, 595, text="AUNTIE EFUA · SHOP OWNER", fill=C_SUBTLE, font=("Segoe UI", 8), anchor="w", tags="talk_btn")
+        c.tag_bind("talk_btn", "<Button-1>", lambda e: self.switch_screen("dialogue"))
+
+        # Bottom-Left: 200px Circular Minimap
+        self._draw_minimap(c, 140, h - 140)
+        c.create_text(140, h - 22, text="OXFORD ST · ↗ 240 m", fill=C_MUTED, font=("Segoe UI", 8, "bold"))
+
+        # Bottom-Right: Health & Stamina Bars
+        c.create_text(w - 340, h - 72, text="HEALTH", fill=C_MUTED, font=("Segoe UI", 8, "bold"), anchor="w")
+        c.create_rectangle(w - 270, h - 78, w - 76, h - 66, fill="#222228", outline="#3A3A42")
+        c.create_rectangle(w - 270, h - 78, w - 270 + int(194 * (self.health / 100.0)), h - 66, fill=C_RED, outline="")
+        c.create_text(w - 40, h - 72, text=str(self.health), fill=C_TEXT, font=("Impact", 11), anchor="e")
+
+        c.create_text(w - 340, h - 48, text="STAMINA", fill=C_MUTED, font=("Segoe UI", 8, "bold"), anchor="w")
+        c.create_rectangle(w - 270, h - 52, w - 76, h - 44, fill="#222228", outline="")
+        c.create_rectangle(w - 270, h - 52, w - 270 + int(194 * (self.stamina / 100.0)), h - 44, fill=C_GOLD, outline="")
+        c.create_text(w - 40, h - 48, text=str(self.stamina), fill=C_TEXT, font=("Impact", 11), anchor="e")
+
+    def _draw_minimap(self, c, mx, my):
+        r = 92
+        c.create_oval(mx - r - 4, my - r - 4, mx + r + 4, my + r + 4, fill="#0E0E11", outline=C_GOLD, width=2)
+        c.create_oval(mx - r, my - r, mx + r, my + r, fill="#16161A", outline="")
+        c.create_line(mx - 80, my - 25, mx + 80, my + 20, fill="#34343C", width=8)
+        c.create_line(mx - 25, my - 80, mx - 5, my + 80, fill="#34343C", width=8)
+        c.create_line(mx + 42, my - 76, mx + 25, my + 76, fill="#34343C", width=8)
+        c.create_line(mx + 18, my, mx + 18, my - 42, fill=C_GOLD, width=2, dash=(3, 3))
+        c.create_polygon(mx + 18, my - 56, mx + 27, my - 46, mx + 18, my - 36, mx + 9, my - 46, fill=C_GOLD, outline="")
+        c.create_oval(mx + 62, my + 6, mx + 72, my + 16, fill=C_GREEN, outline="")
+        c.create_polygon(mx, my - 12, mx + 10, my + 12, mx, my + 6, mx - 10, my + 12, fill=C_TEXT, outline=C_BASE)
+        c.create_text(mx, my - r + 14, text="N", fill=C_GOLD, font=("Impact", 10))
+
+    # -------------------------------------------------------------
+    # 04 HUD - DRIVING + NOTIFICATIONS (HUDDriving.dc.html)
+    # -------------------------------------------------------------
+    def render_hud_driving(self, parent):
+        c = tk.Canvas(parent, bg=C_BASE, highlightthickness=0)
+        c.pack(fill=tk.BOTH, expand=True)
+        w, h = 1280, 720
+
+        self.paint_band_grad(c, w, h, [
+            (0.0, "#1A1830"), (0.34, "#5B3A4C"), (0.47, "#E08A48"), (0.48, "#2A1F1D"), (1.0, "#17120F")
+        ])
+        c.create_polygon(590, 456, 690, 456, 1100, 720, 180, 720, fill="#201B1C", outline="")
+        c.create_line(640, 466, 640, 690, fill="#E9C77A", width=5, dash=(24, 24))
+        # Car rear silhouette
+        c.create_polygon(520, 540, 560, 502, 720, 502, 760, 540, 768, 600, 512, 600, fill="#0B0A0B", outline="")
+        c.create_rectangle(532, 560, 570, 574, fill=C_RED, outline="")
+        c.create_rectangle(710, 560, 748, 574, fill=C_RED, outline="")
+
+        # Top-Left & Top-Right
+        c.create_rectangle(40, 40, 380, 150, fill="#101015", outline="")
+        c.create_rectangle(40, 40, 43, 150, fill=C_GOLD, outline="")
+        c.create_text(56, 54, text="MAIN MISSION", fill=C_GOLD, font=("Segoe UI", 8, "bold"), anchor="w")
+        c.create_text(56, 76, text="FIRST DELIVERY", fill=C_TEXT, font=("Impact", 16), anchor="w")
+        c.create_text(56, 100, text="Deliver the package to Labadi Beach Hotel.", fill="#E3DED2", font=("Segoe UI", 9), anchor="w")
+        c.create_text(330, 126, text="1.2 km", fill=C_GOLD, font=("Segoe UI", 8, "bold"), anchor="w")
+
+        c.create_text(w - 102, 52, text="18:42", fill=C_TEXT, font=("Impact", 24), anchor="e")
+        c.create_text(w - 40, 54, text="DAY 3", fill=C_GOLD, font=("Segoe UI", 8, "bold"), anchor="e")
+        c.create_rectangle(w - 190, 74, w - 40, 114, fill="#0D0D10", outline="#2E2E35")
+        c.create_text(w - 52, 94, text="GHS 570.00", fill=C_GREEN, font=("Impact", 16), anchor="e")
+        c.create_text(w - 40, 130, text="LABADI · BEACH ROAD", fill=C_TEXT, font=("Segoe UI", 8, "bold"), anchor="e")
+
+        # Top-Center Notification Stack
+        c.create_rectangle(430, 34, 850, 96, fill="#0B0B0E", outline=C_GOLD, width=2)
+        c.create_text(470, 52, text="MISSION COMPLETED", fill=C_GOLD, font=("Segoe UI", 8, "bold"), anchor="w")
+        c.create_text(470, 74, text="FIRST DELIVERY", fill=C_TEXT, font=("Impact", 15), anchor="w")
+        c.create_text(834, 65, text="+ GHS 150", fill=C_GREEN, font=("Impact", 14), anchor="e")
+
+        c.create_rectangle(430, 104, 850, 146, fill="#0D0D10", outline="#2E2E35")
+        c.create_rectangle(442, 112, 448, 138, fill=C_GREEN, outline="")
+        c.create_text(460, 125, text="MONEY RECEIVED", fill=C_TEXT, font=("Segoe UI", 9, "bold"), anchor="w")
+        c.create_text(834, 125, text="+ GHS 150.00", fill=C_GREEN, font=("Impact", 13), anchor="e")
+
+        c.create_rectangle(430, 154, 850, 198, fill="#0D0D10", outline="#2E2E35")
+        c.create_rectangle(442, 162, 448, 190, fill=C_GOLD, outline="")
+        c.create_text(460, 168, text="NEW LOCATION DISCOVERED", fill=C_GOLD, font=("Segoe UI", 7, "bold"), anchor="w")
+        c.create_text(460, 184, text="Labadi Beach", fill=C_TEXT, font=("Segoe UI", 9), anchor="w")
+
+        # Left Feed Notifications
+        for ny, tag_col, lbl, val in [
+            (232, C_MUTED, "ITEM COLLECTED", "Sealed Package × 1"),
+            (290, C_GOLD, "NEW VEHICLE UNLOCKED", "Okada Courier Bike"),
+        ]:
+            c.create_rectangle(40, ny, 340, ny + 48, fill="#0D0D10", outline="#2E2E35")
+            c.create_rectangle(52, ny + 10, 58, ny + 38, fill=tag_col, outline="")
+            c.create_text(70, ny + 16, text=lbl, fill=tag_col, font=("Segoe UI", 7, "bold"), anchor="w")
+            c.create_text(70, ny + 33, text=val, fill=C_TEXT, font=("Segoe UI", 9), anchor="w")
+
+        # Bottom-Left Minimap + Bottom-Right Speedometer
+        self._draw_minimap(c, 140, h - 140)
+        c.create_rectangle(w - 380, h - 196, w - 40, h - 40, fill="#0D0D10", outline="#2E2E35")
+        c.create_text(w - 360, h - 144, text=str(self.speed_kmh), fill=C_TEXT, font=("Impact", 46), anchor="w")
+        c.create_text(w - 275, h - 128, text="KM/H", fill=C_MUTED, font=("Segoe UI", 9, "bold"), anchor="w")
+        c.create_rectangle(w - 104, h - 176, w - 60, h - 132, fill=C_BASE, outline=C_GOLD)
+        c.create_text(w - 82, h - 154, text=str(self.gear), fill=C_GOLD, font=("Impact", 18))
+
+        # 10-segment RPM bar
+        for i in range(10):
+            sx = w - 360 + i * 30
+            c.create_rectangle(sx, h - 104, sx + 27, h - 98, fill=C_GOLD if i < 6 else "#2C2C34", outline="")
+
+        c.create_text(w - 360, h - 78, text="FUEL", fill=C_MUTED, font=("Segoe UI", 7, "bold"), anchor="w")
+        c.create_rectangle(w - 306, h - 81, w - 100, h - 75, fill="#222228", outline="")
+        c.create_rectangle(w - 306, h - 81, w - 245, h - 75, fill=C_RED, outline="")
+        c.create_text(w - 60, h - 78, text="LOW", fill=C_RED, font=("Impact", 10), anchor="e")
+
+        c.create_text(w - 360, h - 58, text="HEALTH", fill=C_MUTED, font=("Segoe UI", 7, "bold"), anchor="w")
+        c.create_rectangle(w - 306, h - 61, w - 60, h - 55, fill="#222228", outline="")
+        c.create_rectangle(w - 306, h - 61, w - 105, h - 55, fill=C_RED, outline="")
+
+    # -------------------------------------------------------------
+    # 05 PAUSE MENU (PauseMenu.dc.html)
+    # -------------------------------------------------------------
+    def render_pause_menu(self, parent):
+        c = tk.Canvas(parent, bg=C_BASE, highlightthickness=0)
+        c.pack(fill=tk.BOTH, expand=True)
+        w, h = 1280, 720
+        c.create_text(72, 68, text="GAME PAUSED", fill=C_GOLD, font=("Segoe UI", 9, "bold"), anchor="w")
+        c.create_text(72, 114, text="STREETLIFE", fill=C_TEXT, font=("Impact", 40), anchor="w")
+        c.create_text(72, 158, text=":   ACCRA", fill=C_GOLD, font=("Segoe UI", 14, "bold"), anchor="w")
+
+        nav = tk.Frame(c, bg=C_BASE)
+        nav.place(x=72, y=224)
+        for lbl, key, kb in [
+            ("RESUME GAME", "hud", "ESC"),
+            ("MAP", "map", "M"),
+            ("MISSIONS", "missions", "J"),
+            ("CHARACTER", "char", "C"),
+            ("INVENTORY", "inventory", "I"),
+            ("SETTINGS", "settings", ""),
+            ("SAVE GAME", "dialogue", ""),
+            ("RETURN TO MAIN MENU", "main", ""),
+        ]:
+            row = tk.Frame(nav, bg=C_GOLD_BG if key == "hud" else C_BASE, width=340, height=44)
+            row.pack(pady=2, fill=tk.X)
+            row.pack_propagate(False)
+            tk.Frame(row, bg=C_GOLD if key == "hud" else C_BASE, width=3).pack(side=tk.LEFT, fill=tk.Y)
+            b = tk.Button(row, text=f"  {lbl}", font=("Segoe UI", 11, "bold"),
+                          bg=C_GOLD_BG if key == "hud" else C_BASE, fg=C_TEXT if key == "hud" else C_MUTED,
+                          relief=tk.FLAT, anchor="w", cursor="hand2", command=lambda k=key: self.switch_screen(k))
+            b.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+            if kb:
+                tk.Label(row, text=kb, font=("Segoe UI", 8, "bold"), fg=C_DIM,
+                         bg=C_GOLD_BG if key == "hud" else C_BASE, padx=12).pack(side=tk.RIGHT)
+
+        # Right Column: 3 Summary Cards
+        c.create_rectangle(760, 64, 1200, 290, fill=C_PANEL, outline=C_BORDER)
+        c.create_rectangle(760, 64, 1200, 66, fill=C_GOLD, outline="")
+        c.create_text(784, 88, text="PLAYER", fill=C_GOLD, font=("Segoe UI", 8, "bold"), anchor="w")
+        c.create_rectangle(784, 108, 848, 172, fill=C_ACTIVE, outline=C_BORDER_HI)
+        c.create_text(816, 140, text="KM", fill=C_GOLD, font=("Impact", 18))
+        c.create_text(864, 128, text=self.char_name, fill=C_TEXT, font=("Impact", 18), anchor="w")
+        c.create_text(864, 154, text="Reputation: Newcomer · Level 2", fill=C_SUBTLE, font=("Segoe UI", 9), anchor="w")
+        for idx, (k, v, vc) in enumerate([("CASH", "GHS 420", C_GREEN), ("PLAYTIME", "03:12", C_TEXT), ("DISCOVERED", "12%", C_TEXT)]):
+            bx = 784 + idx * 134
+            c.create_rectangle(bx, 194, bx + 124, 266, fill=C_CARD, outline="")
+            c.create_text(bx + 12, 212, text=k, fill=C_SUBTLE, font=("Segoe UI", 7, "bold"), anchor="w")
+            c.create_text(bx + 12, 242, text=v, fill=vc, font=("Impact", 14), anchor="w")
+
+        c.create_rectangle(760, 306, 1200, 444, fill=C_PANEL, outline=C_BORDER)
+        c.create_text(784, 328, text="ACTIVE MISSION", fill=C_GOLD, font=("Segoe UI", 8, "bold"), anchor="w")
+        c.create_text(784, 356, text="FIRST DELIVERY", fill=C_TEXT, font=("Impact", 15), anchor="w")
+        c.create_text(784, 388, text="Collect a package from the local shop and deliver it\nto the designated destination.", fill=C_MUTED, font=("Segoe UI", 9), anchor="w")
+        c.create_rectangle(784, 420, 1176, 424, fill="#2A2A30", outline="")
+        c.create_rectangle(784, 420, 914, 424, fill=C_GOLD, outline="")
+
+        c.create_rectangle(760, 460, 1200, 534, fill=C_PANEL, outline=C_BORDER)
+        c.create_text(784, 482, text="SAVE SLOT 1", fill=C_GOLD, font=("Segoe UI", 8, "bold"), anchor="w")
+        c.create_text(784, 508, text="Osu · Day 3 · 14:20", fill=C_SUBTLE, font=("Segoe UI", 9), anchor="w")
+        c.create_text(1176, 496, text="AUTOSAVED", fill=C_GREEN, font=("Segoe UI", 9, "bold"), anchor="e")
+
+    # -------------------------------------------------------------
+    # 06 WORLD MAP (WorldMap.dc.html)
+    # -------------------------------------------------------------
+    def render_world_map(self, parent):
+        c = tk.Canvas(parent, bg=C_BASE, highlightthickness=0)
+        c.pack(fill=tk.BOTH, expand=True)
+        w, h = 1280, 720
+        c.create_rectangle(0, 0, w, 72, fill=C_BASE, outline=C_BORDER)
+        c.create_text(48, 36, text="WORLD MAP", fill=C_TEXT, font=("Impact", 20), anchor="w")
+        c.create_text(185, 38, text="ACCRA · 12% DISCOVERED", fill=C_SUBTLE, font=("Segoe UI", 8, "bold"), anchor="w")
+
+        mc = tk.Canvas(c, bg=C_PANEL, highlightbackground=C_BORDER, highlightthickness=1)
+        mc.place(x=48, y=96, width=860, height=580)
+        mc.create_polygon(0, 465, 240, 455, 520, 460, 860, 448, 860, 580, 0, 580, fill="#0C1620", outline="#2A4560", width=2)
+        mc.create_text(430, 535, text="GULF OF GUINEA", fill="#2A4560", font=("Impact", 14))
+        for rx1, ry1, rx2, ry2 in [(300, 40, 350, 420), (560, 50, 600, 410), (40, 250, 820, 250), (50, 440, 810, 430)]:
+            mc.create_line(rx1, ry1, rx2, ry2, fill="#4A4A54", width=5)
+        mc.create_line(330, 220, 330, 260, 470, 300, 580, 230, fill=C_GOLD, width=3, dash=(7, 5))
+        for name, x, y, col in [
+            ("JAMESTOWN", 180, 355, C_SUBTLE),
+            ("OSU", 430, 330, C_SUBTLE),
+            ("LABADI", 670, 340, C_SUBTLE),
+            ("KANESHIE · LOCKED", 160, 145, "#5A564D"),
+            ("MADINA · LOCKED", 660, 145, "#5A564D"),
+            ("AIRPORT RES.", 430, 140, C_SUBTLE),
+        ]:
+            mc.create_text(x, y, text=name, fill=col, font=("Impact", 12))
+        mc.create_polygon(470, 290, 482, 304, 470, 318, 458, 304, fill=C_GOLD, outline="")
+        mc.create_text(485, 278, text="FIRST DELIVERY", fill=C_GOLD, font=("Segoe UI", 8, "bold"), anchor="w")
+        mc.create_polygon(442, 288, 451, 312, 442, 306, 433, 312, fill=C_TEXT, outline=C_BASE)
+
+        # Right Info + Legend
+        c.create_rectangle(940, 96, 1232, 246, fill=C_PANEL, outline=C_BORDER)
+        c.create_rectangle(940, 96, 1232, 98, fill=C_GOLD, outline="")
+        c.create_text(958, 118, text="SELECTED", fill=C_GOLD, font=("Segoe UI", 8, "bold"), anchor="w")
+        c.create_text(958, 144, text="FIRST DELIVERY", fill=C_TEXT, font=("Impact", 15), anchor="w")
+        c.create_text(958, 172, text="Osu · Delivery point. Reward GHS 150", fill=C_MUTED, font=("Segoe UI", 9), anchor="w")
+        tk.Button(c, text="SET WAYPOINT", font=("Segoe UI", 9, "bold"), bg=C_GOLD, fg=C_BASE, relief=tk.FLAT,
+                  cursor="hand2", command=lambda: self.switch_screen("hud")).place(x=958, y=194, width=256, height=38)
+
+        c.create_rectangle(940, 258, 1232, 450, fill=C_PANEL, outline=C_BORDER)
+        c.create_text(958, 280, text="LEGEND", fill=C_GOLD, font=("Segoe UI", 8, "bold"), anchor="w")
+        legend = [("▲ You", C_TEXT), ("◆ Mission", C_GOLD), ("● Shop", C_GREEN), ("⌂ Safe house", C_TEXT),
+                  ("■ Vehicle", C_BLUE), ("★ Landmark", C_GOLD), ("▨ Locked area", C_SUBTLE), ("--- Route", C_GOLD)]
+        for idx, (txt, col) in enumerate(legend):
+            lx = 958 + (idx % 2) * 134
+            ly = 310 + (idx // 2) * 28
+            c.create_text(lx, ly, text=txt, fill=col, font=("Segoe UI", 9, "bold"), anchor="w")
+
+        c.create_rectangle(940, 462, 1232, 540, fill=C_PANEL, outline=C_BORDER)
+        c.create_text(958, 484, text="WBP_WorldMap reads markers from\nDT_MapMarkers and a render-target texture.", fill=C_SUBTLE, font=("Segoe UI", 9), anchor="nw")
+
+    # -------------------------------------------------------------
+    # 07 MISSIONS (Missions.dc.html)
     # -------------------------------------------------------------
     def render_missions(self, parent):
-        pan = tk.Frame(parent, bg=C_BG)
-        pan.pack(fill=tk.BOTH, expand=True, padx=44, pady=24)
+        c = tk.Canvas(parent, bg=C_BASE, highlightthickness=0)
+        c.pack(fill=tk.BOTH, expand=True)
+        w, h = 1280, 720
+        c.create_rectangle(0, 0, w, 72, fill=C_BASE, outline=C_BORDER)
+        c.create_text(48, 36, text="MISSIONS", fill=C_TEXT, font=("Impact", 20), anchor="w")
 
-        left = tk.Frame(pan, bg=C_PANEL, highlightbackground=C_BORDER, highlightthickness=1, width=360, padx=16, pady=16)
-        left.pack(side=tk.LEFT, fill=tk.Y, padx=(0, 18))
-        left.pack_propagate(False)
-        tk.Label(left, text="MISSIONS LOG", font=("Segoe UI", 13, "bold"), fg=C_GOLD, bg=C_PANEL).pack(anchor="w", pady=(0, 10))
-        for title, cat, status in [
-            ("FIRST DELIVERY", "MAIN MISSION", "ACTIVE"),
-            ("CIRCLE RUNNER", "SIDE MISSION", "AVAILABLE"),
-            ("ARRIVAL AT MAKOLA", "MAIN MISSION", "COMPLETED"),
-        ]:
-            card = tk.Frame(left, bg=C_CARD, padx=10, pady=8, highlightbackground=C_BORDER, highlightthickness=1)
-            card.pack(fill=tk.X, pady=4)
-            tk.Label(card, text=title, font=("Segoe UI", 10, "bold"), fg=C_TEXT, bg=C_CARD).pack(anchor="w")
-            tk.Label(card, text=f"{cat}  •  {status}", font=("Segoe UI", 8, "bold"), fg=C_GOLD if status == "ACTIVE" else C_MUTED, bg=C_CARD).pack(anchor="w")
+        for i, t in enumerate(["MAIN", "SIDE", "AVAILABLE", "DONE"]):
+            tx = 48 + i * 101
+            on = (t == self.mission_tab)
+            tk.Button(c, text=t, font=("Segoe UI", 9, "bold"), bg=C_GOLD if on else C_CARD,
+                      fg=C_BASE if on else C_MUTED, relief=tk.FLAT, cursor="hand2",
+                      command=lambda v=t: [setattr(self, "mission_tab", v), self.switch_screen("missions")]).place(x=tx, y=96, width=97, height=38)
 
-        right = tk.Frame(pan, bg=C_PANEL, highlightbackground=C_BORDER, highlightthickness=1, padx=26, pady=24)
-        right.pack(side=tk.RIGHT, fill=tk.BOTH, expand=True)
-        tk.Label(right, text="MISSION: FIRST DELIVERY", font=("Segoe UI", 18, "bold"), fg=C_GOLD, bg=C_PANEL).pack(anchor="w")
-        tk.Label(right, text="Reward: GHS 150  •  +50 Reputation", font=("Segoe UI", 10, "bold"), fg=C_GREEN, bg=C_PANEL).pack(anchor="w", pady=(4, 16))
-        tk.Label(right, text="Collect a package from the local shop in Makola Market and deliver it safely to the designated destination on Oxford Street in Osu.",
-                 font=("Segoe UI", 10), fg=C_TEXT, bg=C_PANEL, justify=tk.LEFT, wraplength=540).pack(anchor="w", pady=(0, 16))
-        tk.Label(right, text="✓ Collect package from Kwesi's Shop\n• Deliver package to Oxford Street cyber cafe",
-                 font=("Segoe UI", 9), fg=C_TEXT, bg=C_PANEL, justify=tk.LEFT).pack(anchor="w")
+        missions = [
+            ("ACTIVE · TRACKED", "FIRST DELIVERY", "Osu · 1 of 3 objectives", "GHS 150", True),
+            ("AVAILABLE", "THE RIGHT CONNECTION", "Jamestown · Requires Level 2", "GHS 300", False),
+            ("LOCKED", "A PLACE OF YOUR OWN", "Complete \"The Right Connection\"", "GHS ???", False),
+            ("COMPLETED", "ARRIVAL AT KOTOKA", "Kotoka · Finished", "GHS 50", False),
+        ]
+        for idx, (st, title, sub, rew, active) in enumerate(missions):
+            my = 148 + idx * 96
+            c.create_rectangle(48, my, 448, my + 84, fill=C_GOLD_BG if active else C_PANEL, outline=C_GOLD if active else C_BORDER)
+            c.create_text(64, my + 18, text=st, fill=C_GOLD if active else C_SUBTLE, font=("Segoe UI", 8, "bold"), anchor="w")
+            c.create_text(432, my + 18, text=rew, fill=C_GREEN if "GHS ?" not in rew else C_SUBTLE, font=("Impact", 11), anchor="e")
+            c.create_text(64, my + 44, text=title, fill=C_TEXT, font=("Impact", 14), anchor="w")
+            c.create_text(64, my + 66, text=sub, fill=C_MUTED, font=("Segoe UI", 9), anchor="w")
+
+        # Detail Panel
+        c.create_rectangle(480, 96, 1232, 636, fill=C_PANEL, outline=C_BORDER)
+        c.create_rectangle(480, 96, 1232, 98, fill=C_GOLD, outline="")
+        c.create_text(516, 126, text="MAIN MISSION · CHAPTER 1", fill=C_GOLD, font=("Segoe UI", 8, "bold"), anchor="w")
+        c.create_text(516, 168, text="FIRST DELIVERY", fill=C_TEXT, font=("Impact", 32), anchor="w")
+        c.create_text(1196, 126, text="REWARD", fill=C_SUBTLE, font=("Segoe UI", 8, "bold"), anchor="e")
+        c.create_text(1196, 162, text="GHS 150", fill=C_GREEN, font=("Impact", 24), anchor="e")
+        c.create_text(516, 224, text="Auntie Efua needs a package at a customer's place across Osu before dark.\nFast, honest couriers earn trust in this city, and trust opens doors.",
+                      fill=C_TEXT_SOFT, font=("Segoe UI", 11), anchor="w")
+        c.create_text(516, 290, text="OBJECTIVES", fill=C_GOLD, font=("Segoe UI", 8, "bold"), anchor="w")
+        for idx, (obj, active) in enumerate([
+            ("Collect the package from Auntie Efua's shop", True),
+            ("Travel to the delivery address in Osu", False),
+            ("Hand over the package to the customer", False),
+        ]):
+            oy = 312 + idx * 54
+            c.create_rectangle(516, oy, 1196, oy + 44, fill="#16161B", outline="")
+            c.create_rectangle(516, oy, 519, oy + 44, fill=C_GOLD if active else "#34343A", outline="")
+            c.create_text(544, oy + 22, text=obj, fill=C_TEXT if active else C_SUBTLE, font=("Segoe UI", 10), anchor="w")
+            if active:
+                c.create_text(1180, oy + 22, text="ACTIVE", fill=C_GOLD, font=("Segoe UI", 8, "bold"), anchor="e")
+
+        tk.Button(c, text="TRACK MISSION", font=("Segoe UI", 10, "bold"), bg=C_GOLD, fg=C_BASE, relief=tk.FLAT,
+                  cursor="hand2", command=lambda: self.switch_screen("hud")).place(x=516, y=560, width=220, height=46)
+        tk.Button(c, text="SHOW ON MAP", font=("Segoe UI", 10, "bold"), bg=C_PANEL, fg=C_TEXT_SOFT, relief=tk.FLAT,
+                  highlightbackground=C_BTN_OUTLINE, highlightthickness=1, cursor="hand2",
+                  command=lambda: self.switch_screen("map")).place(x=748, y=560, width=190, height=46)
+
+        # Bottom New Mission Available Banner
+        c.create_rectangle(480, 650, 1232, 696, fill=C_VOID, outline=C_GOLD)
+        c.create_text(508, 673, text="◆  NEW MISSION AVAILABLE    THE RIGHT CONNECTION", fill=C_GOLD, font=("Segoe UI", 9, "bold"), anchor="w")
+        c.create_text(1212, 673, text="JAMESTOWN", fill=C_SUBTLE, font=("Segoe UI", 8, "bold"), anchor="e")
 
     # -------------------------------------------------------------
-    # SCREEN 8: INVENTORY (WBP_Inventory - 5 Categories)
+    # 08 INVENTORY (Inventory.dc.html)
     # -------------------------------------------------------------
     def render_inventory(self, parent):
-        pan = tk.Frame(parent, bg=C_BG)
-        pan.pack(fill=tk.BOTH, expand=True, padx=44, pady=24)
+        c = tk.Canvas(parent, bg=C_BASE, highlightthickness=0)
+        c.pack(fill=tk.BOTH, expand=True)
+        w, h = 1280, 720
+        c.create_rectangle(0, 0, w, 72, fill=C_BASE, outline=C_BORDER)
+        c.create_text(48, 36, text="INVENTORY", fill=C_TEXT, font=("Impact", 20), anchor="w")
+        c.create_text(w - 220, 36, text="WEIGHT  6.4 / 20 KG", fill=C_SUBTLE, font=("Segoe UI", 9, "bold"), anchor="e")
+        c.create_rectangle(w - 190, 16, w - 48, 56, fill=C_CARD, outline=C_BORDER)
+        c.create_text(w - 119, 36, text="GHS 420.00", fill=C_GREEN, font=("Impact", 14))
 
-        left = tk.Frame(pan, bg=C_PANEL, highlightbackground=C_BORDER, highlightthickness=1, padx=20, pady=18)
-        left.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=(0, 18))
-        tk.Label(left, text="INVENTORY", font=("Segoe UI", 14, "bold"), fg=C_GOLD, bg=C_PANEL).pack(anchor="w", pady=(0, 10))
+        for idx, (cat, cnt) in enumerate([("PERSONAL", "4"), ("CONSUMABLES", "5"), ("TOOLS", "1"), ("DOCUMENTS", "2"), ("MISC", "0")]):
+            cy = 96 + idx * 50
+            on = (cat == self.inv_cat)
+            c.create_rectangle(48, cy, 248, cy + 44, fill=C_GOLD_BG if on else C_BASE, outline="")
+            if on:
+                c.create_rectangle(48, cy, 50, cy + 44, fill=C_GOLD, outline="")
+            c.create_text(64, cy + 22, text=cat, fill=C_TEXT if on else C_SUBTLE, font=("Impact", 11), anchor="w")
+            c.create_text(234, cy + 22, text=cnt, fill=C_GOLD if on else C_SUBTLE, font=("Segoe UI", 9, "bold"), anchor="e")
 
-        tabs = tk.Frame(left, bg=C_PANEL)
-        tabs.pack(fill=tk.X, pady=(0, 12))
-        for cat in ["PERSONAL ITEMS", "CONSUMABLES", "TOOLS", "DOCUMENTS", "MISC"]:
-            tk.Label(tabs, text=cat, font=("Segoe UI", 7, "bold"), bg=C_CARD, fg=C_TEXT, padx=8, pady=4).pack(side=tk.LEFT, padx=2)
+        c.create_text(280, 108, text="PERSONAL ITEMS", fill=C_GOLD, font=("Segoe UI", 8, "bold"), anchor="w")
+        tiles = [("PARCEL", "1"), ("PHONE", "1"), ("CASH", "420"), ("WATCH", "1")] + [("", "")] * 11
+        for idx, (name, qty) in enumerate(tiles):
+            r, col_i = idx // 5, idx % 5
+            tx = 280 + col_i * 110
+            ty = 132 + r * 110
+            sel = (idx == self.selected_item_idx)
+            c.create_rectangle(tx, ty, tx + 100, ty + 100, fill=C_ACTIVE if sel else C_CARD,
+                               outline=C_GOLD if sel else C_BORDER, width=2 if sel else 1)
+            if name:
+                c.create_text(tx + 50, ty + 46, text=name, fill=C_GOLD if sel else C_MUTED, font=("Segoe UI", 9, "bold"))
+                c.create_text(tx + 90, ty + 88, text=qty, fill=C_GREEN if name == "CASH" else C_TEXT, font=("Impact", 10), anchor="e")
 
-        grid = tk.Frame(left, bg=C_PANEL)
-        grid.pack(fill=tk.BOTH, expand=True)
-        items = [
-            ("Ghana Card", "Personal Item", "x1"),
-            ("Pure Water Sachet", "Consumable (+25% Stamina)", "x4"),
-            ("AccraTech Phone", "Tool (GPS & Contacts)", "x1"),
-            ("Delivery Parcel", "Important Document", "x1"),
-            ("House Key", "Miscellaneous", "x1"),
-        ]
-        for i, (name, cat, qty) in enumerate(items):
-            r, col_i = i // 3, i % 3
-            grid.grid_rowconfigure(r, weight=1)
-            grid.grid_columnconfigure(col_i, weight=1)
-            card = tk.Frame(grid, bg=C_CARD, highlightbackground=C_BORDER, highlightthickness=1, padx=12, pady=12)
-            card.grid(row=r, column=col_i, padx=5, pady=5, sticky="nsew")
-            tk.Label(card, text=name, font=("Segoe UI", 10, "bold"), fg=C_TEXT, bg=C_CARD).pack(anchor="w")
-            tk.Label(card, text=cat, font=("Segoe UI", 8), fg=C_MUTED, bg=C_CARD).pack(anchor="w", pady=4)
-            tk.Label(card, text=qty, font=("Segoe UI", 8, "bold"), fg=C_GREEN, bg=C_CARD).pack(anchor="e")
-
-    # -------------------------------------------------------------
-    # SCREEN 9: DIALOGUE (WBP_Dialogue)
-    # -------------------------------------------------------------
-    def render_dialogue(self, parent):
-        canvas = tk.Canvas(parent, bg=C_BG, highlightthickness=0)
-        canvas.pack(fill=tk.BOTH, expand=True)
-        w, h = 1280, 770
-        self.paint_twilight_accra_scene(canvas, w, h)
-        draw_rounded_rect(canvas, 70, h - 250, w - 70, h - 38, r=8, fill=C_PANEL, outline=C_GOLD, width=1.5)
-        canvas.create_text(100, h - 220, text="UNCLE KWESI  •  LOCAL SHOPKEEPER", fill=C_GOLD, font=("Segoe UI", 9, "bold"), anchor="w")
-        canvas.create_text(100, h - 185, text="\"Collect the package from my counter and drop it at Oxford Street. I'll pay you GHS 150 once it's delivered.\"",
-                           fill=C_TEXT, font=("Segoe UI", 11), anchor="w")
-        ch = tk.Frame(canvas, bg=C_PANEL)
-        ch.place(x=100, y=h - 140)
-        for txt, cmd in [
-            ("1. Accept Mission (First Delivery — GHS 150)", lambda: [self.push_notification("MISSION STARTED", "First Delivery active", C_GOLD), self.switch_screen("hud")]),
-            ("2. Exit Conversation", lambda: self.switch_screen("hud")),
-        ]:
-            tk.Button(ch, text=txt, font=("Segoe UI", 9, "bold"), bg=C_CARD, fg=C_TEXT, relief=tk.FLAT,
-                      padx=14, pady=6, anchor="w", width=48, cursor="hand2", command=cmd).pack(pady=3, fill=tk.X)
+        # Detail Panel
+        c.create_rectangle(852, 96, 1232, 656, fill=C_PANEL, outline=C_BORDER)
+        c.create_rectangle(852, 96, 1232, 98, fill=C_GOLD, outline="")
+        c.create_rectangle(880, 124, 976, 220, fill=C_ACTIVE, outline=C_BORDER_HI)
+        c.create_text(928, 172, text="PARCEL", fill=C_GOLD, font=("Impact", 14))
+        c.create_text(880, 246, text="PERSONAL · QUEST ITEM", fill=C_GOLD, font=("Segoe UI", 8, "bold"), anchor="w")
+        c.create_text(880, 276, text="SEALED PACKAGE", fill=C_TEXT, font=("Impact", 20), anchor="w")
+        c.create_text(880, 314, text="A small, taped parcel from Auntie Efua's\nshop. Deliver it intact.", fill=C_TEXT_SOFT, font=("Segoe UI", 10), anchor="w")
+        for idx, (k, v) in enumerate([("QUANTITY", "1"), ("WEIGHT", "0.8 KG"), ("VALUE", "—")]):
+            vx = 880 + idx * 100
+            c.create_text(vx, 376, text=k, fill=C_SUBTLE, font=("Segoe UI", 7, "bold"), anchor="w")
+            c.create_text(vx, 400, text=v, fill=C_TEXT, font=("Impact", 14), anchor="w")
+        tk.Button(c, text="USE · NOT USABLE", font=("Segoe UI", 9, "bold"), bg=C_BORDER, fg=C_DIM, relief=tk.FLAT).place(x=880, y=528, width=324, height=44)
+        tk.Button(c, text="DROP", font=("Segoe UI", 9, "bold"), bg=C_PANEL, fg=C_TEXT_SOFT, relief=tk.FLAT,
+                  highlightbackground=C_BTN_OUTLINE, highlightthickness=1).place(x=880, y=582, width=324, height=44)
 
     # -------------------------------------------------------------
-    # SCREEN 10: SETTINGS (WBP_Settings - 5 Required Categories)
+    # 09 SETTINGS (Settings.dc.html)
     # -------------------------------------------------------------
     def render_settings(self, parent):
-        pan = tk.Frame(parent, bg=C_BG)
-        pan.pack(fill=tk.BOTH, expand=True, padx=44, pady=24)
-        box = tk.Frame(pan, bg=C_PANEL, highlightbackground=C_BORDER, highlightthickness=1, padx=26, pady=22)
-        box.pack(fill=tk.BOTH, expand=True)
-        tk.Label(box, text="SETTINGS (UGameUserSettings INTEGRATED)", font=("Segoe UI", 14, "bold"), fg=C_GOLD, bg=C_PANEL).pack(anchor="w", pady=(0, 12))
+        c = tk.Canvas(parent, bg=C_BASE, highlightthickness=0)
+        c.pack(fill=tk.BOTH, expand=True)
+        w, h = 1280, 720
+        c.create_rectangle(0, 0, w, 72, fill=C_BASE, outline=C_BORDER)
+        c.create_text(48, 36, text="SETTINGS", fill=C_TEXT, font=("Impact", 20), anchor="w")
 
-        for lbl, val in [
-            ("DISPLAY", "Resolution (1280x720 / 1920x1080 / 2560x1440), Window Mode, VSync, Brightness"),
-            ("GRAPHICS", "Overall Quality, Textures, Shadows, Anti-Aliasing, View Distance"),
-            ("AUDIO", "Master, Music, Sound Effects, Dialogue Volume Sliders"),
-            ("CONTROLS", "Keyboard Keybindings, Mouse Sensitivity, Controller Support"),
-            ("GAMEPLAY", "Subtitles Toggle, Camera Sensitivity, Camera Y-Inversion"),
-        ]:
-            row = tk.Frame(box, bg=C_CARD, padx=14, pady=10)
-            row.pack(fill=tk.X, pady=4)
-            tk.Label(row, text=lbl, font=("Segoe UI", 9, "bold"), fg=C_GOLD, bg=C_CARD, width=16, anchor="w").pack(side=tk.LEFT)
-            tk.Label(row, text=val, font=("Segoe UI", 9), fg=C_TEXT, bg=C_CARD, anchor="w").pack(side=tk.LEFT)
+        c.create_text(48, 102, text="DISPLAY", fill=C_GOLD, font=("Segoe UI", 8, "bold"), anchor="w")
+        left_rows = ["Resolution", "Window mode", "VSync", "Brightness", "Overall quality", "Texture quality", "Shadow quality", "Anti-aliasing", "View distance"]
+        for idx, lbl in enumerate(left_rows):
+            ry = 122 + idx * 54
+            val = self.settings_state[lbl]
+            c.create_rectangle(48, ry, 608, ry + 48, fill=C_PANEL, outline="#1E1E24")
+            c.create_text(66, ry + 24, text=lbl, fill=C_TEXT_SOFT, font=("Segoe UI", 10), anchor="w")
+            disp = ("ON" if val else "OFF") if isinstance(val, bool) else str(val)
+            c.create_text(590, ry + 24, text=disp, fill=C_GOLD if val is True else C_TEXT, font=("Segoe UI", 10, "bold"), anchor="e")
 
-        tk.Button(box, text="SAVE PREFERENCES", font=("Segoe UI", 9, "bold"), bg=C_GOLD, fg=C_BG,
-                  relief=tk.FLAT, padx=18, pady=8, cursor="hand2",
-                  command=lambda: messagebox.showinfo("Settings Saved", "Preferences persisted via UGameUserSettings & USaveGame.")).pack(anchor="w", pady=(14, 0))
+        c.create_text(640, 102, text="GRAPHICS · AUDIO · GAMEPLAY", fill=C_GOLD, font=("Segoe UI", 8, "bold"), anchor="w")
+        right_rows = ["Master volume", "Music volume", "Sound effects volume", "Dialogue volume", "Mouse sensitivity", "Camera sensitivity", "Invert camera Y", "Subtitles"]
+        for idx, lbl in enumerate(right_rows):
+            ry = 122 + idx * 52
+            val = self.settings_state[lbl]
+            c.create_rectangle(640, ry, 1232, ry + 44, fill=C_PANEL, outline="#1E1E24")
+            c.create_text(658, ry + 22, text=lbl, fill=C_TEXT_SOFT, font=("Segoe UI", 10), anchor="w")
+            if isinstance(val, int):
+                c.create_rectangle(960, ry + 20, 1140, ry + 24, fill="#2A2A30", outline="")
+                c.create_rectangle(960, ry + 20, 960 + int(180 * val / 100), ry + 24, fill=C_GOLD, outline="")
+                c.create_text(1210, ry + 22, text=str(val), fill=C_TEXT, font=("Impact", 11), anchor="e")
+            else:
+                c.create_text(1210, ry + 22, text="ON" if val else "OFF", fill=C_GOLD if val else C_SUBTLE, font=("Segoe UI", 9, "bold"), anchor="e")
 
-    def animate_loop(self):
-        if self.current_screen == "hud":
-            self.animate_hud()
-        self.after(45, self.animate_loop)
+        c.create_rectangle(0, h - 72, w, h, fill="#08080A", outline=C_BORDER)
+        c.create_text(48, h - 36, text="Bound to UGameUserSettings · saved to GameUserSettings.ini on Apply", fill=C_SUBTLE, font=("Segoe UI", 9), anchor="w")
+        tk.Button(c, text="DEFAULTS", font=("Segoe UI", 9, "bold"), bg=C_BASE, fg=C_TEXT_SOFT, relief=tk.FLAT,
+                  highlightbackground=C_BTN_OUTLINE, highlightthickness=1).place(x=w - 380, y=h - 56, width=150, height=40)
+        tk.Button(c, text="APPLY", font=("Segoe UI", 9, "bold"), bg=C_GOLD, fg=C_BASE, relief=tk.FLAT,
+                  cursor="hand2", command=lambda: messagebox.showinfo("Settings Applied", "Saved to GameUserSettings.ini")).place(x=w - 220, y=h - 56, width=172, height=40)
+
+    # -------------------------------------------------------------
+    # 10 DIALOGUE + CONFIRMATION DIALOG (Dialogue.dc.html)
+    # -------------------------------------------------------------
+    def render_dialogue(self, parent):
+        c = tk.Canvas(parent, bg=C_BASE, highlightthickness=0)
+        c.pack(fill=tk.BOTH, expand=True)
+        w, h = 1280, 720
+        self.paint_band_grad(c, w, h, [(0.0, "#3A4A66"), (0.30, "#8C7A8A"), (0.46, "#E8A65A"), (0.47, "#6B4A3A"), (1.0, "#2A211D")])
+        c.create_rectangle(0, 450, w, h, fill="#2E2423", outline="")
+        c.create_oval(716, 144, 804, 232, fill="#0C0A0B", outline=C_GOLD_BRIGHT, width=1.6)
+        c.create_polygon(690, 262, 760, 226, 830, 262, 852, 420, 822, 426, 812, 540, 706, 540, 698, 426, 668, 420, fill="#0C0A0B", outline=C_GOLD_BRIGHT, width=1.4)
+        c.create_rectangle(0, 0, w, 34, fill="#000000", outline="")
+
+        # Dialogue Box
+        c.create_rectangle(120, 386, 240, 506, fill=C_ACTIVE, outline=C_GOLD, width=2)
+        c.create_text(180, 446, text="EF", fill=C_GOLD, font=("Impact", 28))
+        c.create_rectangle(248, 434, 520, 506, fill=C_VOID, outline=C_BORDER)
+        c.create_text(270, 458, text="AUNTIE EFUA", fill=C_TEXT, font=("Impact", 16), anchor="w")
+        c.create_text(270, 484, text="SHOP OWNER · OSU", fill=C_GOLD, font=("Segoe UI", 8, "bold"), anchor="w")
+
+        c.create_rectangle(120, 506, 1160, 682, fill=C_VOID, outline=C_BORDER)
+        c.create_rectangle(120, 506, 1160, 508, fill=C_GOLD, outline="")
+        c.create_text(148, 534, text="Ah, Kwame! You look like someone who walks fast and thinks faster. I have a parcel that must reach Osu before dark. Can you carry it?",
+                      fill=C_TEXT, font=("Segoe UI", 11), anchor="w")
+
+        for idx, (txt, tag, cmd) in enumerate([
+            ("1   I'll take it. Where is it going?", "ACCEPT MISSION", lambda: self.switch_screen("driving")),
+            ("2   What's in it, and what do I get?", "", lambda: messagebox.showinfo("Auntie Efua", "It's fragile electronics. You earn GHS 150 on safe delivery.")),
+            ("3   Not today, Auntie.", "LEAVE", lambda: self.switch_screen("hud")),
+        ]):
+            cy = 564 + idx * 36
+            b = tk.Button(c, text=f"  {txt}", font=("Segoe UI", 9, "bold"), anchor="w",
+                          bg=C_GOLD_BG if idx == 0 else C_CARD, fg=C_TEXT if idx == 0 else C_TEXT_SOFT,
+                          relief=tk.FLAT, cursor="hand2", command=cmd)
+            b.place(x=148, y=cy, width=984, height=32)
+
+        # WBP_ConfirmationDialog card (top-left as in Dialogue.dc.html)
+        c.create_rectangle(48, 64, 448, 252, fill="#0E0E12", outline=C_BORDER_HI)
+        c.create_rectangle(48, 64, 448, 66, fill=C_RED, outline="")
+        c.create_text(76, 86, text="WBP_ConfirmationDialog", fill=C_RED, font=("Segoe UI", 8, "bold"), anchor="w")
+        c.create_text(76, 118, text="EXIT GAME?", fill=C_TEXT, font=("Impact", 18), anchor="w")
+        c.create_text(76, 150, text="Unsaved progress since your last save will be lost.", fill=C_MUTED, font=("Segoe UI", 9), anchor="w")
+        tk.Button(c, text="CANCEL", font=("Segoe UI", 9, "bold"), bg="#0E0E12", fg=C_TEXT_SOFT, relief=tk.FLAT,
+                  highlightbackground=C_BTN_OUTLINE, highlightthickness=1, cursor="hand2",
+                  command=lambda: self.switch_screen("main")).place(x=76, y=184, width=165, height=42)
+        tk.Button(c, text="EXIT", font=("Segoe UI", 9, "bold"), bg=C_RED, fg=C_TEXT, relief=tk.FLAT,
+                  cursor="hand2", command=self.destroy).place(x=255, y=184, width=165, height=42)
 
 
 if __name__ == "__main__":

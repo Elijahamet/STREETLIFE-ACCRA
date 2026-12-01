@@ -26,24 +26,20 @@
 
 | Token Name | Hex Code | Linear RGBA (UE5 FLinearColor) | Usage |
 | :--- | :--- | :--- | :--- |
-| `SL_Color_VoidBlack` | `#08090B` | `(0.003, 0.003, 0.004, 1.0)` | Deepest backdrop, full-screen underlays |
-| `SL_Color_StudioGunmetal` | `#2F343A` | `(0.028, 0.034, 0.042, 1.0)` | Upper studio cockpit gradient backdrop |
-| `SL_Color_GlassViewport` | `#0D1014` | `(0.005, 0.007, 0.010, 0.94)` | Rounded central obsidian glass viewport |
-| `SL_Color_GlassPill` | `#2A3038` | `(0.023, 0.029, 0.039, 0.85)` | Active mode pill (`NORMAL`) & gear selector (`P R N D`) |
-| `SL_Color_CharcoalPanel` | `#121418` | `(0.009, 0.011, 0.015, 0.92)`| Standard widget panel & card backing |
-| `SL_Color_SurfaceCard` | `#1B1E24` | `(0.018, 0.022, 0.030, 0.85)`| Elevated cards, inventory slots, list items |
-| `SL_Color_BorderSlate` | `#2D323E` | `(0.045, 0.052, 0.068, 1.0)` | 1px clean container dividers & frames |
-| `SL_Color_GoldAccent` | `#E5A93C` | `(0.776, 0.395, 0.043, 1.0)` | Primary brand accent, selected tabs, waypoints |
-| `SL_Color_GoldLuminous` | `#F5C25D` | `(0.910, 0.540, 0.106, 1.0)` | Hover states, active focus, glowing reticles |
-| `SL_Color_GoldDeep` | `#B87B1D` | `(0.476, 0.201, 0.011, 1.0)` | Pressed states, secondary gold bevels |
-| `SL_Color_TextWhite` | `#F3F4F6` | `(0.890, 0.902, 0.918, 1.0)` | Primary headings, values, key labels |
-| `SL_Color_TextMuted` | `#9CA3AF` | `(0.332, 0.365, 0.418, 1.0)` | Subtitles, descriptions, secondary stats |
-| `SL_Color_TextDisabled` | `#4B5563` | `(0.068, 0.091, 0.127, 1.0)` | Locked options, unavailable buttons |
-| `SL_Color_WarningRed` | `#EF4444` | `(0.843, 0.054, 0.054, 1.0)` | Danger, low health alert, wanted level, cancel |
-| `SL_Color_Health` | `#DC2626` | `(0.701, 0.019, 0.019, 1.0)` | Player health bar fill |
-| `SL_Color_Stamina` | `#F59E0B` | `(0.910, 0.347, 0.007, 1.0)` | Player stamina bar fill |
-| `SL_Color_CediGreen` | `#10B981` | `(0.007, 0.485, 0.208, 1.0)` | Player money (GH₵), mission rewards, success |
-| `SL_Color_DistrictCyan` | `#38BDF8` | `(0.040, 0.509, 0.941, 1.0)` | Location badges, point-of-interest markers |
+| `SL_Color_VoidBlack` | `#07070A` | `(0.002, 0.002, 0.004, 1.0)` | Deepest backdrop, cinematic letterbox bars |
+| `SL_Color_CharcoalBase` | `#0B0B0E` | `(0.004, 0.004, 0.005, 1.0)` | Screen canvas base background |
+| `SL_Color_CharcoalPanel` | `#101015` | `(0.006, 0.006, 0.009, 0.92)`| Standard widget panel & detail card backing |
+| `SL_Color_SurfaceCard` | `#141418` | `(0.009, 0.009, 0.011, 0.88)`| Option rows, inventory tiles, stat sub-cards |
+| `SL_Color_SurfaceActive` | `#1B1B20` | `(0.015, 0.015, 0.019, 0.94)`| Selected option cards & portrait frames |
+| `SL_Color_BorderSlate` | `#26262C` | `(0.025, 0.025, 0.032, 1.0)` | 1px crisp hairline container dividers |
+| `SL_Color_GoldAccent` | `#D4A24C` | `(0.660, 0.360, 0.072, 1.0)` | Primary warm Accra gold accent, active left border, waypoints |
+| `SL_Color_GoldLuminous` | `#E9A64B` | `(0.815, 0.380, 0.070, 1.0)` | Sunset horizon rim, hover highlight |
+| `SL_Color_TextWhite` | `#F2EDE3` | `(0.890, 0.855, 0.776, 1.0)` | Warm ivory off-white primary headings & values |
+| `SL_Color_TextMuted` | `#B9B4A8` | `(0.485, 0.455, 0.392, 1.0)` | Menu defaults, objective labels |
+| `SL_Color_TextSubtle` | `#8F8A7F` | `(0.275, 0.255, 0.212, 1.0)` | Metadata, keybind descriptions, secondary text |
+| `SL_Color_WarningRed` | `#C0463A` | `(0.527, 0.061, 0.042, 1.0)` | Restrained terracotta crimson for Health, Low Fuel, Exit/Danger |
+| `SL_Color_CediGreen` | `#7DBE8E` | `(0.205, 0.515, 0.270, 1.0)` | Restrained sage-emerald for Money (`GHS 420.00`), rewards, autosave |
+| `SL_Color_VehicleBlue` | `#6FA8D8` | `(0.159, 0.392, 0.687, 1.0)` | Map vehicle spawns & secondary telemetry |
 
 ---
 

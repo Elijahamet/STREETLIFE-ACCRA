@@ -265,13 +265,13 @@ struct FStreetLifeCharacterCustomization
 	GENERATED_BODY()
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Customization")
-	FString CharacterName = TEXT("Kojo Mensah");
+	FString CharacterName = TEXT("KWAME MENSAH");
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Customization")
 	int32 GenderIndex = 0; // 0 = Male, 1 = Female
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Customization")
-	int32 SkinToneIndex = 0;
+	int32 SkinToneIndex = 2;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Customization")
 	int32 HairStyleIndex = 0;

@@ -106,8 +106,8 @@ void UStreetLifeCharacterCreationWidget::RefreshLabels()
 	}
 	if (Text_TopLabel)
 	{
-		const TCHAR* Tops[] = { TEXT("Vintage Graphic Tee"), TEXT("Kente Accent Polo"), TEXT("Hoodie - Black"), TEXT("Linen Button-down"), TEXT("Sleeveless Vest"), TEXT("Street Track Jacket") };
-		Text_TopLabel->SetText(FText::FromString(Tops[CurrentAppearance.TopClothingIndex % 6]));
+		const TCHAR* Tops[] = { TEXT("CASUAL · TEE & JEANS"), TEXT("STREET · HOODIE"), TEXT("SMART · SHIRT & TROUSERS"), TEXT("TRADITIONAL · SMOCK") };
+		Text_TopLabel->SetText(FText::FromString(Tops[CurrentAppearance.TopClothingIndex % 4]));
 	}
 	if (Text_BottomLabel)
 	{

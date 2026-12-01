@@ -6,8 +6,8 @@
 
 UStreetLifeGameInstance::UStreetLifeGameInstance()
 {
-	CurrentMoneyGHS = 350;
-	CurrentDistrictName = FText::FromString(TEXT("OSU - OXFORD STREET"));
+	CurrentMoneyGHS = 420;
+	CurrentDistrictName = FText::FromString(TEXT("OSU · OXFORD STREET"));
 	CurrentActiveMissionID = TEXT("MIS_FirstDelivery");
 }
 
@@ -23,52 +23,60 @@ void UStreetLifeGameInstance::InitializeMockWorldData()
 	FStreetLifeMissionData FirstDelivery;
 	FirstDelivery.MissionID = TEXT("MIS_FirstDelivery");
 	FirstDelivery.Title = FText::FromString(TEXT("FIRST DELIVERY"));
-	FirstDelivery.Subtitle = FText::FromString(TEXT("Parcel courier run for Uncle Kwesi"));
-	FirstDelivery.Description = FText::FromString(TEXT("Collect a sealed electronics package from the local shop in Makola Market and deliver it safely to the contact at Oxford Street in Osu."));
+	FirstDelivery.Subtitle = FText::FromString(TEXT("Main Mission · Chapter 1"));
+	FirstDelivery.Description = FText::FromString(TEXT("Auntie Efua needs a package at a customer's place across Osu before dark. Fast, honest couriers earn trust in this city, and trust opens doors."));
 	FirstDelivery.Type = EStreetLifeMissionType::MainStory;
 	FirstDelivery.State = EStreetLifeMissionState::Active;
 	FirstDelivery.RewardGHS = 150;
 	FirstDelivery.RewardReputation = 50;
-	FirstDelivery.DistrictName = FText::FromString(TEXT("Makola Market -> Osu"));
+	FirstDelivery.DistrictName = FText::FromString(TEXT("Osu"));
 
 	FStreetLifeMissionObjective Obj1;
-	Obj1.Description = FText::FromString(TEXT("Collect package from Kwesi's Shop in Makola"));
-	Obj1.CurrentCount = 1;
+	Obj1.Description = FText::FromString(TEXT("Collect the package from Auntie Efua's shop"));
+	Obj1.CurrentCount = 0;
 	Obj1.RequiredCount = 1;
-	Obj1.bIsCompleted = true;
+	Obj1.bIsCompleted = false;
 	Obj1.WorldTargetLocation = FVector(12000.0f, -4500.0f, 150.0f);
 
 	FStreetLifeMissionObjective Obj2;
-	Obj2.Description = FText::FromString(TEXT("Deliver package to Oxford Street cyber cafe"));
+	Obj2.Description = FText::FromString(TEXT("Travel to the delivery address in Osu"));
 	Obj2.CurrentCount = 0;
 	Obj2.RequiredCount = 1;
 	Obj2.bIsCompleted = false;
 	Obj2.WorldTargetLocation = FVector(-8500.0f, 14200.0f, 210.0f);
 
+	FStreetLifeMissionObjective Obj3;
+	Obj3.Description = FText::FromString(TEXT("Hand over the package to the customer"));
+	Obj3.CurrentCount = 0;
+	Obj3.RequiredCount = 1;
+	Obj3.bIsCompleted = false;
+	Obj3.WorldTargetLocation = FVector(-8500.0f, 14200.0f, 210.0f);
+
 	FirstDelivery.Objectives.Add(Obj1);
 	FirstDelivery.Objectives.Add(Obj2);
+	FirstDelivery.Objectives.Add(Obj3);
 	ActiveMissions.Add(FirstDelivery);
 
-	// Side Mission
-	FStreetLifeMissionData TroTroRun;
-	TroTroRun.MissionID = TEXT("MIS_CircleRush");
-	TroTroRun.Title = FText::FromString(TEXT("CIRCLE RUNNER"));
-	TroTroRun.Subtitle = FText::FromString(TEXT("Rush hour dispatch"));
-	TroTroRun.Description = FText::FromString(TEXT("Navigate through the traffic from Kwame Nkrumah Circle to Kaneshie station before sunset."));
-	TroTroRun.Type = EStreetLifeMissionType::SideJob;
-	TroTroRun.State = EStreetLifeMissionState::Available;
-	TroTroRun.RewardGHS = 90;
-	TroTroRun.RewardReputation = 25;
-	TroTroRun.DistrictName = FText::FromString(TEXT("Nkrumah Circle"));
+	// Side / Available Mission
+	FStreetLifeMissionData RightConnection;
+	RightConnection.MissionID = TEXT("MIS_RightConnection");
+	RightConnection.Title = FText::FromString(TEXT("THE RIGHT CONNECTION"));
+	RightConnection.Subtitle = FText::FromString(TEXT("Jamestown · Requires Level 2"));
+	RightConnection.Description = FText::FromString(TEXT("Meet Uncle Kwesi's associate at Jamestown Harbor to expand your courier network."));
+	RightConnection.Type = EStreetLifeMissionType::SideJob;
+	RightConnection.State = EStreetLifeMissionState::Available;
+	RightConnection.RewardGHS = 300;
+	RightConnection.RewardReputation = 75;
+	RightConnection.DistrictName = FText::FromString(TEXT("Jamestown"));
 
 	FStreetLifeMissionObjective SideObj;
-	SideObj.Description = FText::FromString(TEXT("Reach Kaneshie Station checkpoint"));
+	SideObj.Description = FText::FromString(TEXT("Meet contact at Jamestown Lighthouse"));
 	SideObj.CurrentCount = 0;
 	SideObj.RequiredCount = 1;
 	SideObj.bIsCompleted = false;
 	SideObj.WorldTargetLocation = FVector(2000.0f, 6000.0f, 100.0f);
-	TroTroRun.Objectives.Add(SideObj);
-	ActiveMissions.Add(TroTroRun);
+	RightConnection.Objectives.Add(SideObj);
+	ActiveMissions.Add(RightConnection);
 
 	// 2. Initial Inventory Items
 	FStreetLifeInventoryItem GhanaCard;

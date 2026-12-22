@@ -2,6 +2,7 @@
 
 > **YOUR CITY. YOUR STORY. YOUR RULES.**
 
+
 **STREETLIFE: ACCRA** is a AAA 3D open-world, third-person adventure and city-life simulation set in a vibrant fictional Ghanaian metropolis inspired by Accra. The player arrives with very little money and must work, complete missions, meet contacts across diverse neighbourhoods, and gradually build their reputation and empire.
 
 ---
